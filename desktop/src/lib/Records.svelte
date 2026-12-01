@@ -18,7 +18,7 @@
 	{#if !chars.length}
 		<div class="wow-frame space-y-3 rounded-lg p-8 text-center">
 			<p class="text-4xl">🎯</p>
-			<h2 class="text-xl font-bold text-primary">No records yet</h2>
+			<h2 class="text-xl font-semibold text-primary">No records yet</h2>
 			<p class="text-muted-foreground">
 				Hit something with <code class="text-primary">/combatlog</code> on. Your biggest crit, hit, heal
 				and the worst slap you ever took are tracked everywhere — dungeons and open world.
@@ -29,14 +29,14 @@
 
 	{#each chars as c (c.slug)}
 		<section class="wow-frame space-y-3 rounded-lg p-5">
-			<h2 class="text-lg font-bold text-primary">{c.name}</h2>
+			<h2 class="text-lg font-semibold text-primary">{c.name}</h2>
 			<div class="grid gap-3 sm:grid-cols-2">
 				{#each KINDS as k (k.kind)}
 					{@const r = c.records.find((x) => x.kind === k.kind)}
 					{#if r}
 						<div class="rounded-md border border-border/60 p-3">
 							<div class="text-xs tracking-wide text-muted-foreground uppercase">{k.title}</div>
-							<div class="text-2xl font-bold text-primary tabular-nums">{fmtNum(r.amount)}</div>
+							<div class="text-2xl font-semibold text-primary tabular-nums">{fmtNum(r.amount)}</div>
 							<div class="text-sm">
 								{r.spell}{#if r.unit}{' '}<span class="text-muted-foreground">{k.prep}</span>{' '}{r.unit}{/if}
 							</div>

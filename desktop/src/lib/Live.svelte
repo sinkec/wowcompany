@@ -23,7 +23,7 @@
 {#if !live}
 	<div class="wow-frame mx-auto max-w-xl space-y-3 rounded-lg p-8 text-center">
 		<p class="text-4xl">🕯️</p>
-		<h2 class="text-xl font-bold text-primary">No run in progress</h2>
+		<h2 class="text-xl font-semibold text-primary">No run in progress</h2>
 		<p class="text-muted-foreground">
 			{#if status.watch.dungeon}
 				You're in <b>{status.watch.dungeon}</b>. The meter starts with the first pull — and it needs
@@ -45,7 +45,7 @@
 	<section class="space-y-4">
 		<div class="flex flex-wrap items-end gap-x-6 gap-y-2">
 			<div>
-				<h2 class="text-2xl font-bold text-primary">{live.zone.name}</h2>
+				<h2 class="text-2xl font-semibold text-primary">{live.zone.name}</h2>
 				<p class="text-sm text-muted-foreground">
 					{fmtDuration(live.durationMs)} · bosses {live.result.bossesKilled}{live.result.bossesTotal
 						? `/${live.result.bossesTotal}`
@@ -87,7 +87,7 @@
 							<td class="px-3 py-2 text-right tabular-nums">{fmtNum(p.damage)}</td>
 							<td class="px-3 py-2 text-right tabular-nums">{p.hps.toFixed(1)}</td>
 							<td class="px-3 py-2 text-right tabular-nums">{fmtNum(p.damageTaken)}</td>
-							<td class="px-3 py-2 text-right tabular-nums {p.deaths ? 'text-destructive' : ''}"
+							<td class="px-3 py-2 text-right tabular-nums {p.deaths ? 'text-danger-text' : ''}"
 								>{p.deaths || ''}</td
 							>
 						</tr>
@@ -103,7 +103,7 @@
 						class="badge {s.result === 'kill'
 							? 'bg-success/20 text-success'
 							: s.result === 'wipe'
-								? 'bg-destructive/20 text-destructive'
+								? 'bg-destructive/20 text-danger-text'
 								: 'bg-primary/20 text-primary'}"
 					>
 						{s.result === 'kill' ? '☠' : s.result === 'wipe' ? '💀' : '⚔'}
@@ -123,7 +123,7 @@
 				{/if}
 				{#if topTaken}
 					<span class="rounded border border-border/60 px-3 py-1">
-						🩸 Hardest hit taken: <b class="text-destructive">{fmtNum(topTaken.amount)}</b>
+						🩸 Hardest hit taken: <b class="text-danger-text">{fmtNum(topTaken.amount)}</b>
 						{topTaken.spell} · {topTaken.who}{topTaken.unit ? ` ← ${topTaken.unit}` : ''}
 					</span>
 				{/if}

@@ -76,6 +76,9 @@ spremeni lastnik, šele nato koda.
 7. Brez `{@html}`; zunanje povezave samo `https:`. Nove zunanje domene v brskalniku = posodobi CSP v `web/vite.config.ts`.
 8. UI uporablja shadcn-svelte komponente in razrede iz `web/src/routes/layout.css` (`.page-title`, `.panel` …);
    časi vedno skozi `lib/datetime.svelte.ts`; potrditve `ask()`, ne `confirm()`.
+9. **UI pravilnik je obvezen:** [UI-PRAVILNIK.md](UI-PRAVILNIK.md) (§0 = izjeme za WowCompany) – samo tokeni (tudi barve
+   razredov/kakovosti), tipografska lestvica brez poljubnih velikosti in `font-bold`, skupne komponente iz
+   `lib/components/common/`, grafi v LayerChart, animacije prek `lib/motion.ts`. Velja tudi za Companion UI.
 
 ## 7. Skrivnosti
 

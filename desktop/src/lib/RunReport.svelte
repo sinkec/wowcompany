@@ -87,7 +87,7 @@
 		<p class="text-muted-foreground">Unrolling the scroll…</p>
 	{:else}
 		<header>
-			<h2 class="text-2xl font-bold text-primary">{run.zone.name}</h2>
+			<h2 class="text-2xl font-semibold text-primary">{run.zone.name}</h2>
 			<p class="text-sm text-muted-foreground">
 				{new Date(run.startedAt).toLocaleString()} · {fmtDuration(run.durationMs)} · bosses
 				{run.result.bossesKilled}{run.result.bossesTotal ? `/${run.result.bossesTotal}` : ''}
@@ -102,7 +102,7 @@
 			<div class="grid grid-cols-2 gap-2 md:grid-cols-4">
 				{#each awards as a (a.title)}
 					<div class="wow-frame rounded-lg p-3">
-						<div class="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+						<div class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
 							{a.title}
 						</div>
 						<div class="truncate font-semibold text-primary">{a.who}</div>
@@ -114,7 +114,7 @@
 
 		<section class="wow-frame overflow-x-auto rounded-lg">
 			<table class="w-full text-sm">
-				<thead class="text-left text-[11px] tracking-wider text-muted-foreground uppercase">
+				<thead class="text-left text-xs tracking-wider text-muted-foreground uppercase">
 					<tr class="border-b border-border/60">
 						<th class="p-2">Hero</th>
 						<th class="p-2 text-right">Damage</th>
@@ -138,7 +138,7 @@
 							<td class="p-2 text-right">{fmtNum(p.hps)}</td>
 							<td class="p-2 text-right">{fmtNum(p.damageTaken)}</td>
 							<td class="p-2 text-right">{p.interrupts}</td>
-							<td class="p-2 text-right {p.deaths ? 'text-destructive' : ''}">{p.deaths}</td>
+							<td class="p-2 text-right {p.deaths ? 'text-danger-text' : ''}">{p.deaths}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -213,7 +213,7 @@
 					<h3 class="font-semibold text-primary">Coin & glory <span class="text-xs font-normal text-muted-foreground">(you)</span></h3>
 					<dl class="grid grid-cols-2 gap-2 text-sm">
 						<div><dt class="text-xs text-muted-foreground">Experience</dt><dd class="font-semibold tabular-nums">{fmtNum(g.xp)}{#if g.xpBonus}<span class="text-xs text-muted-foreground"> (+{fmtNum(g.xpBonus)} group)</span>{/if}</dd></div>
-						<div><dt class="text-xs text-muted-foreground">Money</dt><dd class="font-semibold tabular-nums text-[#ffd100]">{gold(g.copper)}</dd></div>
+						<div><dt class="text-xs text-muted-foreground">Money</dt><dd class="font-semibold tabular-nums text-gold">{gold(g.copper)}</dd></div>
 					</dl>
 					{#if g.levels.length}<p class="text-sm">Ding! Level {g.levels.join(', ')} 🎉</p>{/if}
 					{#each g.reputation as r (r.faction)}

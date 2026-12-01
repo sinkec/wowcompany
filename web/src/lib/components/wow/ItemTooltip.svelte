@@ -10,7 +10,7 @@
 		class="flex justify-between gap-4 leading-snug {i === 0
 			? 'mb-0.5 text-base font-semibold'
 			: ''}"
-		style="color: {i === 0 ? color : (line.color ?? '#ffffff')}"
+		style="color: {i === 0 ? color : (line.color ?? 'var(--quality-1)')}"
 	>
 		<span>{line.text}</span>
 		{#if line.right}<span>{line.right}</span>{/if}

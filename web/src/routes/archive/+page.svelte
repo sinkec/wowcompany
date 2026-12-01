@@ -1,10 +1,13 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/common/EmptyState.svelte';
+	import LoadingBlock from '#lib/components/common/LoadingBlock.svelte';
 	import { fmtDate } from '#lib/datetime.svelte.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
 	// Arhiv starih realmov (samo člani, samo branje): junaki, runi, lestvice. Po 30 dneh izbris.
 	import { useQuery } from 'convex-svelte';
+	import LockIcon from '@lucide/svelte/icons/lock';
 	import ArchiveIcon from '@lucide/svelte/icons/archive';
 	import Download from '@lucide/svelte/icons/download';
 	import { api } from '#convex/_generated/api.js';
@@ -49,15 +52,15 @@
 	/>
 
 	{#if list.isLoading}
-		<div class="h-48 animate-pulse rounded-lg bg-muted"></div>
+		<LoadingBlock rows={1} height="h-48" />
 	{:else if list.data === null}
-		<p class="panel text-center text-sm text-muted-foreground">
+		<EmptyState framed icon={LockIcon}>
 			Members only. Sign in and get vouched for to dig through the old bones.
-		</p>
+		</EmptyState>
 	{:else if !list.data?.length}
-		<p class="panel text-center text-sm text-muted-foreground italic">
+		<EmptyState framed>
 			Nothing archived. The company never moved – loyal, or just lazy.
-		</p>
+		</EmptyState>
 	{:else}
 		<ToggleGroup.Root
 			type="single"

@@ -10,6 +10,8 @@
 | [COMPANION.md](COMPANION.md) | namizna aplikacija: combat log dejstva, run, HTTP API, logi, izdaja |
 | [ADDON.md](ADDON.md) | addon v igri: dejstva o Forever API-ju, izvoz, zasebnost, ukazi |
 | [STATS.md](STATS.md) | statistika: Company Parses, sezone, nagrade, tabele in DB I/O |
+| [UI-PRAVILNIK.md](UI-PRAVILNIK.md) | pravila za UI portala in Companiona: tokeni, tipografija, razmiki, stanja, grafi, animacije (§0 = izjeme) |
+| [REVIZIJA.md](REVIZIJA.md) | zadnja UI revizija: strani → podatki → viri, težave, plan prenove in kaj je narejeno |
 
 ## Sistem v dveh minutah
 

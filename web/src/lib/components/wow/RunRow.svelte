@@ -4,11 +4,10 @@
 	import Skull from '@lucide/svelte/icons/skull';
 	import type { RunListItem } from '#convex/lib/runsView.js';
 	import { classColor, ago } from '#lib/wow.js';
-	import { fmtDuration, resultBadge } from '#lib/runs.js';
+	import { fmtDuration } from '#lib/runs.js';
+	import ResultBadge from '#lib/components/common/ResultBadge.svelte';
 
 	let { run }: { run: RunListItem } = $props();
-	const badge = $derived(resultBadge(run.result));
-	const TONE = { good: 'text-emerald-300', mid: 'text-primary', bad: 'text-red-300' };
 </script>
 
 <a
@@ -18,7 +17,7 @@
 	<div class="min-w-0 flex-1">
 		<p class="truncate text-sm font-semibold group-hover:text-primary">{run.zone}</p>
 		<p class="flex items-center gap-1.5 text-xs text-muted-foreground">
-			<span class={TONE[badge.tone]}>{badge.text}</span>
+			<ResultBadge result={run.result} plain />
 			{#if run.totalDeaths}<span class="inline-flex items-center gap-0.5"
 					>· <Skull class="size-3" />{run.totalDeaths}</span
 				>{/if}

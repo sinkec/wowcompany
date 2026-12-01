@@ -27,7 +27,7 @@
 	const STATUS = {
 		pending: { label: 'Waiting', cls: 'bg-primary/20 text-primary' },
 		uploaded: { label: 'Uploaded', cls: 'bg-success/20 text-success' },
-		failed: { label: 'Rejected', cls: 'bg-destructive/20 text-destructive' }
+		failed: { label: 'Rejected', cls: 'bg-destructive/20 text-danger-text' }
 	} as const;
 
 	async function remove(r: RunRow) {
@@ -37,7 +37,7 @@
 	}
 </script>
 
-{#if error}<p class="mb-3 text-sm text-destructive">{error}</p>{/if}
+{#if error}<p class="mb-3 text-sm text-danger-text">{error}</p>{/if}
 
 {#if open}
 	<RunReport runKey={open} onclose={() => (open = null)} />
@@ -65,7 +65,7 @@
 					</div>
 					<div class="truncate text-xs text-muted-foreground">{r.players.join(', ')}</div>
 					{#if r.lastError && r.status !== 'uploaded'}
-						<div class="truncate text-xs text-destructive" title={r.lastError}>
+						<div class="truncate text-xs text-danger-text" title={r.lastError}>
 							{r.status === 'pending' ? `Retrying (${r.attempts}×): ` : ''}{r.lastError}
 						</div>
 					{/if}

@@ -41,7 +41,7 @@
 <div class="flex h-screen flex-col">
 	<header class="flex items-center gap-4 border-b border-border/60 px-5 py-3">
 		<div class="min-w-0">
-			<h1 class="text-lg font-bold text-primary">WowCompany Companion</h1>
+			<h1 class="text-lg font-semibold text-primary">WowCompany Companion</h1>
 			<p class="truncate text-xs text-muted-foreground">
 				{#if !status}Waking up…
 				{:else if status.watch.runInProgress && status.watch.dungeon}🔴 Recording <b
@@ -129,11 +129,11 @@
 
 	{#if status}
 		<footer
-			class="flex gap-4 border-t border-border/60 px-5 py-1.5 text-[11px] text-muted-foreground"
+			class="flex gap-4 border-t border-border/60 px-5 py-1.5 text-xs text-muted-foreground"
 		>
 			<span>v{status.version}</span>
 			<span>{status.watch.lines.toLocaleString('en-US')} lines read</span>
-			{#if status.watch.badLines}<span class="text-destructive"
+			{#if status.watch.badLines}<span class="text-danger-text"
 					>{status.watch.badLines} unreadable</span
 				>{/if}
 			<span
@@ -143,7 +143,7 @@
 			>
 			<span class="ml-auto">
 				{status.queue.uploaded} uploaded · {status.queue.pending} waiting{#if status.queue.failed}<span
-						class="text-destructive">&nbsp;· {status.queue.failed} failed</span
+						class="text-danger-text">&nbsp;· {status.queue.failed} failed</span
 					>{/if}
 			</span>
 		</footer>

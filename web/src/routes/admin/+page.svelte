@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingBlock from '#lib/components/common/LoadingBlock.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import Tip from '#lib/components/wow/Tip.svelte';
 	import { ask } from '#lib/confirm.svelte.js';
@@ -421,13 +422,13 @@
 <svelte:head><title>Guild Master's Office — WowCompany</title></svelte:head>
 
 {#if auth.isLoading || (auth.isAuthenticated && me.isLoading)}
-	<div class="h-60 animate-pulse rounded-lg bg-muted"></div>
+	<LoadingBlock rows={1} height="h-60" />
 {:else if !isAdmin}
 	<Card.Root
 	 class="mx-auto flex max-w-lg flex-col items-center gap-3 p-12 text-center"
 	>
 		<ShieldAlert class="size-12 text-destructive" />
-		<h1 class="text-2xl font-bold">Guild Master only</h1>
+		<h1 class="text-2xl font-semibold">Guild Master only</h1>
 		<p class="text-muted-foreground">
 			You are not the Guild Master. The guards have been notified. They don't care, but still.
 		</p>
@@ -538,7 +539,7 @@
 									{#each claims.data.decided as c (c.id)}
 										<li class="flex justify-between gap-3">
 											<span>{c.name} <span class="text-muted-foreground">· {c.email}</span></span>
-											<span class={c.status === 'accepted' ? 'text-[#1eff00]' : 'text-destructive'}>
+											<span class={c.status === 'accepted' ? 'text-success' : 'text-destructive'}>
 												{c.status}
 												{ago(c.decidedAt)}
 											</span>
@@ -611,7 +612,7 @@
 														f}
 													{#if col.target === 'discordFields' && !master && !isRun && !isEvent && !POST_FIELDS.includes(f)}
 														<span
-															class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground"
+															class="rounded bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground"
 															>slash commands only</span
 														>
 													{/if}
@@ -1345,7 +1346,7 @@
 									>
 								</div>
 								<pre
-									class="wow-scroll max-h-[32rem] overflow-auto rounded-md bg-background/60 p-3 text-[11px] leading-snug">{pretty(
+									class="wow-scroll max-h-[32rem] overflow-auto rounded-md bg-background/60 p-3 text-xs leading-snug">{pretty(
 										diagReport.data
 									)}</pre>
 							</Card.Root>

@@ -78,14 +78,14 @@
 
 <div class="max-w-3xl space-y-6">
 	<section class="wow-frame space-y-3 rounded-lg p-5">
-		<h2 class="text-lg font-bold text-primary">Combat log folder</h2>
+		<h2 class="text-lg font-semibold text-primary">Combat log folder</h2>
 		<p class="text-sm">
 			{#if status.watch.logsDir}
 				<span class="font-mono text-xs break-all select-text">{status.watch.logsDir}</span>
 				{#if status.watch.logsDirAuto}<span class="badge ml-1 bg-primary/20 text-primary">auto</span
 					>{/if}
 			{:else}
-				<span class="text-destructive">Not found.</span>
+				<span class="text-danger-text">Not found.</span>
 			{/if}
 		</p>
 		<div class="flex flex-wrap gap-2">
@@ -127,7 +127,7 @@
 	</section>
 
 	<section class="wow-frame space-y-3 rounded-lg p-5">
-		<h2 class="text-lg font-bold text-primary">Log files</h2>
+		<h2 class="text-lg font-semibold text-primary">Log files</h2>
 		<label class="flex items-center gap-3 text-sm">
 			<input
 				type="checkbox"
@@ -195,7 +195,7 @@
 	</section>
 
 	<section class="wow-frame space-y-4 rounded-lg p-5">
-		<h2 class="text-lg font-bold text-primary">Recording</h2>
+		<h2 class="text-lg font-semibold text-primary">Recording</h2>
 		<label class="flex items-center gap-3 text-sm">
 			<input
 				type="checkbox"
@@ -231,12 +231,12 @@
 		<div class="flex items-center gap-3">
 			<button class="btn btn-primary" disabled={!dirty} onclick={() => save()}>Save</button>
 			{#if saved}<span class="text-success text-sm">{saved}</span>{/if}
-			{#if error}<span class="text-sm text-destructive">{error}</span>{/if}
+			{#if error}<span class="text-sm text-danger-text">{error}</span>{/if}
 		</div>
 	</section>
 
 	<section class="wow-frame space-y-3 rounded-lg p-5">
-		<h2 class="text-lg font-bold text-primary">Updates</h2>
+		<h2 class="text-lg font-semibold text-primary">Updates</h2>
 		<label class="flex items-center gap-3 text-sm">
 			<input
 				type="checkbox"
@@ -264,13 +264,13 @@
 	</section>
 
 	<section class="wow-frame space-y-3 rounded-lg p-5">
-		<h2 class="text-lg font-bold text-primary">Account</h2>
+		<h2 class="text-lg font-semibold text-primary">Account</h2>
 		{#if status.auth.linked}
 			<p class="text-sm">
 				Linked as <b>{status.settings.deviceName}</b>. Last upload {ago(
 					status.upload.lastUploadAt
 				)}.
-				{#if status.upload.lastError}<br /><span class="text-destructive"
+				{#if status.upload.lastError}<br /><span class="text-danger-text"
 						>Last problem: {status.upload.lastError}</span
 					>{/if}
 			</p>

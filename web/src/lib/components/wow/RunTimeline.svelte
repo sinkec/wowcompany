@@ -1,14 +1,15 @@
 <script lang="ts">
+	// Časovnica runa (shadcn `chart` + LayerChart): na sekundo po igralcih (barva razreda), boss boji
+	// osenčeni (wipe rdeče), skupna os. Replay: kazalec predvajanja, prihodnost zatemnjena, vsote do tega
+	// trenutka; klik ali vlečenje po grafu premakne predvajanje.
+	import { LineChart, type ChartState } from 'layerchart';
+	import { curveMonotoneX } from 'd3-shape';
+	import * as Chart from '#lib/components/ui/chart/index.js';
 	import { Toggle } from '#lib/components/ui/toggle/index.js';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
-	// Časovnica runa (Chart.js): na sekundo po igralcih (barva razreda), boss boji osenčeni (wipe rdeče),
-	// skupna os. Replay: kazalec predvajanja, prihodnost zatemnjena, vsote do tega trenutka; klik ali
-	// vlečenje po grafu premakne predvajanje.
-	import type { ChartConfiguration, Plugin } from 'chart.js';
-	import ChartCanvas from './ChartCanvas.svelte';
-	import { alpha, baseOptions, chartTheme, type Chart } from '#lib/chart.js';
+	import EmptyState from '#lib/components/common/EmptyState.svelte';
 	import { classColor } from '#lib/wow.js';
-	import { fmtDuration, fmtNum } from '#lib/runs.js';
+	import { fmtDuration, fmtNum } from '#lib/format.js';
 
 	type Series = { slug: string; damage: number[]; healing: number[]; taken: number[] };
 	type Segment = { kind: string; name: string; startMs: number; endMs: number; result: string };
@@ -51,22 +52,14 @@
 			])
 		)
 	);
-	// barva = razred; junak brez znanega razreda dobi barvo iz stalne palete (po vrstnem redu v partyju)
-	const FALLBACK = ['#e8b64c', '#e0705a', '#b48ae8', '#e68fc0', '#9ad16a', '#5cb8e6', '#d9d0bd'];
-	const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-	const near = (a: string, b: string) =>
-		rgb(a).reduce((t, v, i) => t + (v - rgb(b)[i]) ** 2, 0) < 90 ** 2;
+	// barva = razred (identiteta junaka); junak brez znanega razreda dobi barvo grafa --chart-1…5
 	const colorOf = $derived.by(() => {
 		const out: Record<string, string> = {};
-		const used = timeline.players
-			.filter((p) => classes[p.slug])
-			.map((p) => classColor(classes[p.slug] ?? undefined));
-		const free = FALLBACK.filter((f) => !used.some((u) => u.startsWith('#') && near(f, u)));
 		let k = 0;
 		for (const p of timeline.players)
 			out[p.slug] = classes[p.slug]
 				? classColor(classes[p.slug] ?? undefined)
-				: (free[k++] ?? FALLBACK[k % FALLBACK.length]);
+				: `var(--chart-${(k++ % 5) + 1})`;
 		return out;
 	});
 	// 10-sekundni koraki so nazobčani: prikaz = drseče povprečje ~30 s (vsote ostanejo točne)
@@ -81,141 +74,49 @@
 		});
 	const ranked = $derived([...shown].sort((a, b) => (sums[b.slug] ?? 0) - (sums[a.slug] ?? 0)));
 
-	// kazalec bere plugin iz tega objekta (brez novega configa ob vsakem okvirju predvajanja)
-	const live = { cursor: null as number | null };
-	let chart: Chart | null = null;
-	$effect(() => {
-		live.cursor = cursorMs;
-		chart?.draw();
-	});
-
-	const segmentsPlugin: Plugin = {
-		id: 'bossSegments',
-		beforeDatasetsDraw(c) {
-			const { ctx, chartArea: a, scales } = c;
-			const x = scales.x;
-			ctx.save();
-			for (const b of bosses) {
-				const x0 = x.getPixelForValue(b.startMs);
-				const x1 = Math.max(x0 + 2, x.getPixelForValue(b.endMs));
-				ctx.fillStyle =
-					b.result === 'wipe' ? 'rgba(248, 113, 113, 0.16)' : alpha(chartTheme().primary, 0.14);
-				ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top);
-			}
-			// imena bossov zgoraj, brez prekrivanja
-			ctx.font = '10px Inter Variable, Inter, sans-serif';
-			ctx.fillStyle = chartTheme().muted;
-			ctx.textBaseline = 'top';
-			let lastEnd = -Infinity;
-			let lastName = '';
-			for (const b of bosses) {
-				const px = x.getPixelForValue(b.startMs) + 3;
-				const w = ctx.measureText(b.name).width;
-				if (px < lastEnd + 6 || b.name === lastName) continue;
-				ctx.fillText(b.name, px, a.top + 2);
-				lastEnd = px + w;
-				lastName = b.name;
-			}
-			ctx.restore();
-		}
-	};
-	const cursorPlugin: Plugin = {
-		id: 'replayCursor',
-		afterDatasetsDraw(c) {
-			if (live.cursor == null) return;
-			const { ctx, chartArea: a, scales } = c;
-			const px = Math.min(a.right, Math.max(a.left, scales.x.getPixelForValue(live.cursor)));
-			ctx.save();
-			ctx.fillStyle = alpha(chartTheme().card, 0.62);
-			ctx.fillRect(px, a.top, a.right - px, a.bottom - a.top);
-			ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-			ctx.lineWidth = 2;
-			ctx.beginPath();
-			ctx.moveTo(px, a.top);
-			ctx.lineTo(px, a.bottom);
-			ctx.stroke();
-			ctx.fillStyle = 'white';
-			ctx.beginPath();
-			ctx.arc(px, a.top, 4, 0, Math.PI * 2);
-			ctx.fill();
-			ctx.restore();
-		}
-	};
-
-	const config = $derived.by((): ChartConfiguration<'line'> => {
-		const t = chartTheme();
-		const base = baseOptions(t);
+	// vrstica na korak: { ms, <slug>: na sekundo }
+	const data = $derived.by(() => {
 		const perSec = 1000 / bucket;
-		return {
-			type: 'line',
-			data: {
-				datasets: shown.map((p) => {
-					const c = colorOf[p.slug];
-					return {
-						label: names[p.slug] ?? p.slug,
-						data: smooth(p[metric]).map((v, i) => ({ x: (i + 0.5) * bucket, y: v * perSec })),
-						hidden: !!hidden[p.slug],
-						borderColor: c,
-						backgroundColor: c,
-						borderWidth: 2,
-						tension: 0.35,
-						cubicInterpolationMode: 'monotone' as const,
-						pointRadius: 0,
-						pointHoverRadius: 4,
-						pointHoverBorderWidth: 2,
-						pointHoverBorderColor: t.card
-					};
-				})
-			},
-			options: {
-				...base,
-				// predvajanje premika samo kazalec: brez animacije ob vsaki spremembi
-				animation: onseek ? false : base.animation,
-				plugins: {
-					...base.plugins,
-					tooltip: {
-						...base.plugins.tooltip,
-						itemSort: (a, b) => (b.parsed.y ?? 0) - (a.parsed.y ?? 0),
-						callbacks: {
-							title: (items) => {
-								const i = Math.floor((items[0]?.parsed.x ?? 0) / bucket);
-								return `${fmtDuration(i * bucket)}–${fmtDuration((i + 1) * bucket)}`;
-							},
-							label: (item) => ` ${item.dataset.label}: ${fmtNum(item.parsed.y ?? 0)}/s`
-						}
-					}
-				},
-				scales: {
-					x: {
-						...base.scales.x,
-						type: 'linear',
-						min: 0,
-						max: total,
-						ticks: {
-							...base.scales.x.ticks,
-							maxTicksLimit: 8,
-							callback: (v) => fmtDuration(Number(v))
-						}
-					},
-					y: {
-						...base.scales.y,
-						beginAtZero: true,
-						ticks: { ...base.scales.y.ticks, callback: (v) => fmtNum(Number(v)) }
-					}
-				}
-			},
-			plugins: [segmentsPlugin, cursorPlugin]
-		};
+		const cols = shown.map((p) => [p.slug, smooth(p[metric])] as const);
+		return Array.from({ length: n }, (_, i) => {
+			const row: Record<string, number> = { ms: (i + 0.5) * bucket };
+			for (const [slug, xs] of cols) row[slug] = (xs[i] ?? 0) * perSec;
+			return row;
+		});
 	});
+	const visible = $derived(shown.filter((p) => !hidden[p.slug]));
+	const series = $derived(
+		visible.map((p) => ({ key: p.slug, label: names[p.slug] ?? p.slug, color: colorOf[p.slug] }))
+	);
+	const config = $derived(
+		Object.fromEntries(
+			shown.map((p) => [p.slug, { label: names[p.slug] ?? p.slug, color: colorOf[p.slug] }])
+		) satisfies Chart.ChartConfig
+	);
+
+	// imena bossov zgoraj, brez prekrivanja (~6.5 px na znak pri text-xs)
+	function bossLabels(x: (v: number) => number) {
+		const out: { name: string; px: number }[] = [];
+		let lastEnd = -Infinity;
+		let lastName = '';
+		for (const b of bosses) {
+			const px = x(b.startMs) + 3;
+			if (px < lastEnd + 6 || b.name === lastName) continue;
+			out.push({ name: b.name, px });
+			lastEnd = px + b.name.length * 6.5;
+			lastName = b.name;
+		}
+		return out;
+	}
 
 	// klik/vlečenje -> čas predvajanja
+	let context = $state<ChartState<Record<string, number>>>();
 	let dragging = false;
 	function seekAt(e: PointerEvent) {
-		if (!onseek || !chart) return;
-		const a = chart.chartArea;
+		if (!onseek || !context) return;
 		const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-		const px = Math.min(a.right, Math.max(a.left, e.clientX - r.left));
-		onseek(Math.max(0, Math.min(total, chart.scales.x.getValueForPixel(px) ?? 0)));
+		const px = Math.min(context.width, Math.max(0, e.clientX - r.left - context.padding.left));
+		onseek(Math.max(0, Math.min(total, Number(context.xScale.invert?.(px) ?? 0))));
 	}
 </script>
 
@@ -239,15 +140,13 @@
 	</div>
 
 	{#if !shown.length}
-		<p class="text-sm text-muted-foreground italic">
-			Nobody did any {metric === 'taken' ? 'tanking' : metric}. Impressive, in a way.
-		</p>
+		<EmptyState
+			>Nobody did any {metric === 'taken' ? 'tanking' : metric}. Impressive, in a way.</EmptyState
+		>
 	{:else}
-		<ChartCanvas
-			{config}
-			label="{LABEL[metric]} per second over the run"
-			class="h-64 {onseek ? 'cursor-ew-resize touch-none' : ''}"
-			onready={(c) => (chart = c)}
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div
+			class={onseek ? 'cursor-ew-resize touch-none' : ''}
 			onpointerdown={(e) => {
 				if (!onseek) return;
 				dragging = true;
@@ -257,7 +156,77 @@
 			onpointermove={(e) => dragging && seekAt(e)}
 			onpointerup={() => (dragging = false)}
 			onpointerleave={() => (dragging = false)}
-		/>
+		>
+			<Chart.Container
+				{config}
+				class="aspect-auto h-64 w-full min-w-0 overflow-hidden"
+				role="img"
+				aria-label="{LABEL[metric]} per second over the run"
+			>
+				<LineChart
+					{data}
+					x="ms"
+					xDomain={[0, total]}
+					yDomain={[0, null]}
+					yNice
+					padding={{ top: 4, right: 12, bottom: 24, left: 44 }}
+					{series}
+					axis
+					grid={{ y: true, x: false }}
+					bind:context
+					props={{
+						spline: { curve: curveMonotoneX, class: 'stroke-2' },
+						xAxis: { format: (v: number) => fmtDuration(v), ticks: 6 },
+						yAxis: { format: (v: number) => fmtNum(v), ticks: 5 },
+						highlight: { points: { r: 3, class: 'stroke-card stroke-2' } }
+					}}
+				>
+					{#snippet belowMarks({ context: c })}
+						<g aria-hidden="true">
+							{#each bosses as b, i (i)}
+								{@const x0 = c.xScale(b.startMs)}
+								<rect
+									x={x0}
+									y={0}
+									width={Math.max(2, c.xScale(b.endMs) - x0)}
+									height={c.height}
+									class={b.result === 'wipe' ? 'fill-destructive/15' : 'fill-primary/15'}
+								/>
+							{/each}
+							{#each bossLabels(c.xScale) as l (l.px)}
+								<text x={l.px} y={12} class="fill-muted-foreground text-xs">{l.name}</text>
+							{/each}
+						</g>
+					{/snippet}
+					{#snippet aboveMarks({ context: c })}
+						{#if cursorMs != null}
+							{@const px = Math.min(c.width, Math.max(0, c.xScale(cursorMs)))}
+							<g aria-hidden="true" class="pointer-events-none">
+								<rect
+									x={px}
+									y={0}
+									width={Math.max(0, c.width - px)}
+									height={c.height}
+									class="fill-card/60"
+								/>
+								<line x1={px} x2={px} y1={0} y2={c.height} class="stroke-foreground stroke-2" />
+								<circle cx={px} cy={0} r={4} class="fill-foreground" />
+							</g>
+						{/if}
+					{/snippet}
+					{#snippet tooltip()}
+						<Chart.Tooltip
+							sort
+							labelFormatter={(ms: number) => {
+								const i = Math.floor(ms / bucket);
+								return `${fmtDuration(i * bucket)}–${fmtDuration((i + 1) * bucket)}`;
+							}}
+							valueFormatter={(v) => `${fmtNum(v)}/s`}
+						/>
+					{/snippet}
+				</LineChart>
+			</Chart.Container>
+		</div>
 		<!-- legenda = vsote (do kazalca v replayu); klik skrije/pokaže junaka -->
 		<ul class="flex flex-wrap gap-2" aria-label="Totals">
 			{#each ranked as p (p.slug)}

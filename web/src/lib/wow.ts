@@ -1,33 +1,21 @@
 // WoW constants, formatting and the site's (questionable) sense of humor.
 
-const CLASS_COLORS: Record<number, string> = {
-	1: '#c69b6d', // Warrior
-	2: '#f48cba', // Paladin
-	3: '#aad372', // Hunter
-	4: '#fff468', // Rogue
-	5: '#ffffff', // Priest
-	6: '#c41e3a', // Death Knight
-	7: '#0070dd', // Shaman
-	8: '#3fc7eb', // Mage
-	9: '#8788ee', // Warlock
-	10: '#00ff98', // Monk
-	11: '#ff7c0a', // Druid
-	12: '#a330c9', // Demon Hunter
-	13: '#33937f' // Evoker
-};
-export const classColor = (id: number | undefined) => (id && CLASS_COLORS[id]) || '#e5d9b6';
+/** Barve razredov in kakovosti so tokeni v routes/layout.css (--class-*, --quality-*); tu samo preslikava. */
+const CLASS_IDS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+export const classColor = (id: number | null | undefined) =>
+	id && CLASS_IDS.has(id) ? `var(--class-${id})` : 'var(--class-none)';
 
-const QUALITY: Record<string, string> = {
-	POOR: '#9d9d9d',
-	COMMON: '#ffffff',
-	UNCOMMON: '#1eff00',
-	RARE: '#0070dd',
-	EPIC: '#a335ee',
-	LEGENDARY: '#ff8000',
-	ARTIFACT: '#e6cc80',
-	HEIRLOOM: '#00ccff'
+const QUALITY_INDEX: Record<string, number> = {
+	POOR: 0,
+	COMMON: 1,
+	UNCOMMON: 2,
+	RARE: 3,
+	EPIC: 4,
+	LEGENDARY: 5,
+	ARTIFACT: 6,
+	HEIRLOOM: 7
 };
-export const qualityColor = (q: string) => QUALITY[q] ?? '#ffffff';
+export const qualityColor = (q: string) => `var(--quality-${QUALITY_INDEX[q] ?? 1})`;
 
 /** Gear slots in in-game order. */
 export const SLOTS_LEFT = ['HEAD', 'NECK', 'SHOULDER', 'BACK', 'CHEST', 'SHIRT', 'TABARD', 'WRIST'];
@@ -96,13 +84,8 @@ export function ago(ms: number | null | undefined): string {
 	return 'just now';
 }
 
-const nf = new Intl.NumberFormat('en-US');
-export const fmt = (n: number | null | undefined, digits = 0) =>
-	n == null
-		? '–'
-		: digits
-			? n.toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: digits })
-			: nf.format(Math.round(n));
+// števila: lib/format.ts (en vir)
+export { fmt } from './format.js';
 
 /** Blizzard's forever-eu icon CDN 403s on some files; retail CDN has the same file ids. */
 export function iconFallback(e: Event) {

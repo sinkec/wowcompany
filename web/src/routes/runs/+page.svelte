@@ -1,11 +1,13 @@
 <script lang="ts">
 	// Seznam runov: izbrano število na stran (5/10/20, zapomni si brskalnik) in oštevilčene strani.
+	import LoadingBlock from '#lib/components/common/LoadingBlock.svelte';
 	import { useQuery } from 'convex-svelte';
 	import { onMount } from 'svelte';
 	import Swords from '@lucide/svelte/icons/swords';
 	import { api } from '#convex/_generated/api.js';
 	import Locked from '#lib/components/wow/Locked.svelte';
 	import RunCard from '#lib/components/wow/RunCard.svelte';
+	import { rise } from '#lib/motion.js';
 	import PageHeader from '#lib/components/wow/PageHeader.svelte';
 	import Pager from '#lib/components/table/Pager.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -59,7 +61,7 @@
 		<Locked what="our dungeon runs (and the bodies we left behind)" />
 	{:else if q.isLoading && !q.data}
 		<div class="space-y-3">
-			{#each [1, 2, 3] as i (i)}<div class="h-36 animate-pulse rounded-lg bg-muted"></div>{/each}
+			<LoadingBlock rows={3} height="h-36" />
 		</div>
 	{:else if !total}
 		<Card.Root class="flex flex-col items-center gap-3 p-10 text-center">
@@ -74,8 +76,8 @@
 	{:else}
 		<Pager count={total} bind:perPage bind:page label="runs per page" />
 		<div class="space-y-3">
-			{#each q.data?.rows ?? [] as run (run.id)}
-				<RunCard {run} />
+			{#each q.data?.rows ?? [] as run, i (run.id)}
+				<div {@attach rise(i % 4)}><RunCard {run} /></div>
 			{/each}
 		</div>
 		<div onclickcapture={top} role="presentation">

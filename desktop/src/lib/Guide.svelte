@@ -93,7 +93,7 @@
 
 <div class="max-w-3xl space-y-6">
 	<section class="wow-frame space-y-3 rounded-lg p-5">
-		<h2 class="text-lg font-bold text-primary">Right now</h2>
+		<h2 class="text-lg font-semibold text-primary">Right now</h2>
 		<ul class="space-y-2">
 			{#each checks as c (c.title)}
 				<li class="flex gap-3 text-sm">
@@ -131,7 +131,7 @@
 	</section>
 
 	<section class="wow-frame space-y-3 rounded-lg p-5">
-		<h2 class="text-lg font-bold text-primary">Once, ever</h2>
+		<h2 class="text-lg font-semibold text-primary">Once, ever</h2>
 		<p class="text-sm">
 			In WoW chat type <code class="text-primary select-text">/console advancedCombatLogging 1</code
 			>
@@ -142,7 +142,7 @@
 	</section>
 
 	<section class="wow-frame space-y-3 rounded-lg p-5">
-		<h2 class="text-lg font-bold text-primary">Every session, before the dungeon</h2>
+		<h2 class="text-lg font-semibold text-primary">Every session, before the dungeon</h2>
 		<ol class="list-decimal space-y-2 pl-5 text-sm">
 			<li>
 				<code class="text-primary select-text">/combatlog</code> — chat confirms
@@ -161,7 +161,7 @@
 	</section>
 
 	<section class="wow-frame space-y-3 rounded-lg p-5">
-		<h2 class="text-lg font-bold text-primary">Records everywhere (optional)</h2>
+		<h2 class="text-lg font-semibold text-primary">Records everywhere (optional)</h2>
 		<p class="text-sm">
 			Your biggest crit, hit, heal and hardest hit taken are tracked from the <b>whole</b> combat log,
 			not just dungeons — see the <b>Records</b> tab. For open-world records keep
@@ -172,7 +172,7 @@
 	</section>
 
 	<section class="wow-frame space-y-3 rounded-lg p-5">
-		<h2 class="text-lg font-bold text-primary">After the dungeon: stop logging</h2>
+		<h2 class="text-lg font-semibold text-primary">After the dungeon: stop logging</h2>
 		<ol class="list-decimal space-y-2 pl-5 text-sm">
 			<li>
 				Leave the instance. The run is finished and uploaded once you've been out for 15 minutes
@@ -189,7 +189,7 @@
 	</section>
 
 	<section class="wow-frame space-y-3 rounded-lg p-5">
-		<h2 class="text-lg font-bold text-primary">Tidying up</h2>
+		<h2 class="text-lg font-semibold text-primary">Tidying up</h2>
 		<p class="text-sm">
 			{#if status.settings.deleteLogsOnExit}
 				When you <b>Quit</b> the app (tray → Quit), it deletes the combat and chat logs. If the game is

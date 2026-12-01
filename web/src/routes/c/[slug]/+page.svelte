@@ -166,7 +166,7 @@
 	{:else if !c}
 		<Card.Root class="flex flex-col items-center gap-3 p-12 text-center">
 			<Ghost class="size-12 text-primary/70" />
-			<h1 class="text-2xl font-bold">Nobody here by that name</h1>
+			<h1 class="text-2xl font-semibold">Nobody here by that name</h1>
 			<p class="text-muted-foreground">
 				Either they quit, got kicked, or never existed. Rest in pixels.
 			</p>
@@ -193,7 +193,7 @@
 						/>
 					{/if}
 					<div>
-						<h1 class="text-3xl font-bold md:text-4xl" style="color: {color}">
+						<h1 class="text-3xl font-semibold md:text-4xl" style="color: {color}">
 							{c.player.displayName}
 						</h1>
 						{#if s}
@@ -280,7 +280,7 @@
 											<div class="eyebrow">
 												{RECORD_LABEL[kind].title}
 											</div>
-											<div class="text-2xl font-bold text-primary tabular-nums">
+											<div class="text-2xl font-semibold text-primary tabular-nums">
 												{fmtNum(r.amount)}
 											</div>
 											<div class="text-sm">

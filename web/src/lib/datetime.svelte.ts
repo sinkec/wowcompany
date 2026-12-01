@@ -96,6 +96,8 @@ export const fmtDay = (ms: number) => `${partsOf(ms).weekday} ${fmtDate(ms)}`;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const monthShort = (ms: number) => MONTHS[partsOf(ms).m - 1];
+/** "21 Nov" – kratka oznaka za os grafa. */
+export const fmtDayMonth = (ms: number) => `${partsOf(ms).d} ${monthShort(ms)}`;
 export const MONTH_NAMES = [
 	'January',
 	'February',

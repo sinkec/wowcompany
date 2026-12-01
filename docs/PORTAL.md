@@ -8,7 +8,7 @@ Vse mora ostati v **brezplačnih paketih** (§8). Varnost: [SECURITY.md](SECURIT
 
 | Del | Izbira |
 |---|---|
-| Frontend | SvelteKit 3 (Svelte 5) + Tailwind v4 + shadcn-svelte, `@sveltejs/adapter-vercel`, Chart.js |
+| Frontend | SvelteKit 3 (Svelte 5) + Tailwind v4 + shadcn-svelte, `@sveltejs/adapter-vercel`, LayerChart (shadcn `chart`), motion |
 | Gostovanje | Vercel Hobby (brez cronov – ves časovni del je v Convexu) |
 | Baza, cron, API | Convex Free (`convex-svelte`, klient inicializiran v `src/hooks.ts`) |
 | Prijava | Better Auth + Google prek Convex komponente, `@mmailaender/convex-better-auth-svelte` |

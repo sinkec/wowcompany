@@ -1,4 +1,6 @@
 <script lang="ts">
+	import StatTile from '#lib/components/common/StatTile.svelte';
+	import LoadingBlock from '#lib/components/common/LoadingBlock.svelte';
 	import TimePrefs from '#lib/components/settings/TimePrefs.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
@@ -203,7 +205,7 @@
 	</div>
 
 	{#if auth.isLoading || (auth.isAuthenticated && q.isLoading)}
-		<div class="h-64 animate-pulse rounded-lg bg-muted"></div>
+		<LoadingBlock rows={1} height="h-64" />
 	{:else if !auth.isAuthenticated || !me}
 		<Card.Root class="flex flex-col items-center gap-4 p-10 text-center">
 			<UserCog class="size-10 text-primary/70" />
@@ -261,20 +263,12 @@
 							</p>
 						{/if}
 						<dl class="mt-4 flex flex-wrap gap-x-8 gap-y-3">
-							<div>
-								<dt class="stat-label">Heroes</dt>
-								<dd class="stat-value">{me.characters.length}</dd>
-							</div>
-							<div>
-								<dt class="stat-label">Highest level</dt>
-								<dd class="stat-value">
-									{Math.max(0, ...me.characters.map((c) => c.level ?? 0)) || '–'}
-								</dd>
-							</div>
-							<div>
-								<dt class="stat-label">Companion PCs</dt>
-								<dd class="stat-value">{devices.data?.length ?? '–'}</dd>
-							</div>
+							<StatTile label="Heroes" value={me.characters.length} />
+							<StatTile
+								label="Highest level"
+								value={Math.max(0, ...me.characters.map((c) => c.level ?? 0)) || null}
+							/>
+							<StatTile label="Companion PCs" value={devices.data?.length} />
 							<div>
 								<dt class="stat-label">Rank</dt>
 								<dd class="stat-value text-base">{me.role ? ROLE[me.role] : 'Stranger'}</dd>
@@ -309,7 +303,7 @@
 										onclick={() => go(st.tab)}
 										class="flex min-h-10 w-full items-center gap-3 rounded-md px-2 text-left text-sm transition-colors hover:bg-accent/40"
 									>
-										{#if st.done}<CircleCheck class="size-5 text-[#1eff00]" />{:else}<Circle
+										{#if st.done}<CircleCheck class="size-5 text-success" />{:else}<Circle
 												class="size-5 text-muted-foreground"
 											/>{/if}
 										<span class={st.done ? 'text-muted-foreground line-through' : ''}

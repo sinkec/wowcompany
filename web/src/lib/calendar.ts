@@ -10,22 +10,22 @@ export {
 /** Barvni ton vrste dogodka (rob + ozadje + besedilo). Prazniki iz igre so modri, naši zlati/barvni. */
 export const KIND_TONE: Record<string, string> = {
 	dungeon: 'border-primary/50 bg-primary/15 text-primary',
-	raid: 'border-purple-400/50 bg-purple-500/15 text-purple-300',
-	pvp: 'border-red-400/50 bg-red-500/15 text-red-300',
-	leveling: 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300',
-	social: 'border-orange-400/50 bg-orange-500/15 text-orange-300',
+	raid: 'border-event-raid/50 bg-event-raid/15 text-event-raid',
+	pvp: 'border-event-pvp/50 bg-event-pvp/15 text-event-pvp',
+	leveling: 'border-event-leveling/50 bg-event-leveling/15 text-event-leveling',
+	social: 'border-event-social/50 bg-event-social/15 text-event-social',
 	other: 'border-border bg-muted/40 text-foreground',
-	holiday: 'border-sky-400/40 bg-sky-500/10 text-sky-300',
+	holiday: 'border-event-holiday/40 bg-event-holiday/10 text-event-holiday',
 	system: 'border-border bg-muted/30 text-muted-foreground'
 };
 export const KIND_DOT: Record<string, string> = {
 	dungeon: 'bg-primary',
-	raid: 'bg-purple-400',
-	pvp: 'bg-red-400',
-	leveling: 'bg-emerald-400',
-	social: 'bg-orange-400',
+	raid: 'bg-event-raid',
+	pvp: 'bg-event-pvp',
+	leveling: 'bg-event-leveling',
+	social: 'bg-event-social',
 	other: 'bg-foreground/60',
-	holiday: 'bg-sky-400',
+	holiday: 'bg-event-holiday',
 	system: 'bg-muted-foreground'
 };
 

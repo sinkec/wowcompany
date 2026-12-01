@@ -1,4 +1,10 @@
+<script lang="ts" module>
+	/** KPI v heroju: številka + po želji oblika (StatTile jo prešteje). */
+	export type HeroStat = { label: string; value: number; format?: (n: number) => string };
+</script>
+
 <script lang="ts">
+	import StatTile from '#lib/components/common/StatTile.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	// Hero naslovnice: ozadje = slika najnovejše uradne novice, spredaj trije naključni junaki v celi
 	// postavi (Blizzard render) s sijem v barvi razreda in stripovskimi oblački: tri različne šale ali
@@ -29,7 +35,7 @@
 	}: {
 		backdrop: string | null;
 		heroes: Hero[];
-		stats: { label: string; value: string }[];
+		stats: HeroStat[];
 		quips: string[];
 		convos: string[][];
 		socials: { kind: string; url: string; label?: string }[];
@@ -100,7 +106,7 @@
 </script>
 
 <section
-	class="rise relative isolate overflow-hidden rounded-2xl border border-primary/30 shadow-2xl shadow-black/50"
+	class="relative isolate overflow-hidden rounded-2xl border border-primary/30 shadow-2xl shadow-black/50"
 	aria-label="Welcome"
 >
 	<!-- ozadje -->
@@ -123,11 +129,11 @@
 		<div class="space-y-3 pb-5 sm:pb-6">
 			<p class="eyebrow text-primary/90">WoW Forever · EU · a company of friends</p>
 			<h1
-				class="font-display text-3xl leading-tight font-bold text-primary drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] xl:text-[2.35rem]"
+				class="font-display text-3xl leading-tight font-semibold text-primary drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] xl:text-4xl"
 			>
 				The Company of Questionable Decisions
 			</h1>
-			<p class="max-w-lg text-[0.95rem] text-foreground/85">
+			<p class="max-w-lg text-base text-foreground/85">
 				Levels, loot, dungeon logs and spectacular deaths of our heroes – live from the game. Mostly
 				the deaths.
 			</p>
@@ -156,10 +162,7 @@
 			{#if stats.length}
 				<dl class="flex flex-wrap gap-x-6 gap-y-1">
 					{#each stats as s (s.label)}
-						<div>
-							<dt class="stat-label">{s.label}</dt>
-							<dd class="stat-value text-xl text-foreground">{s.value}</dd>
-						</div>
+						<StatTile label={s.label} value={s.value} format={s.format} valueClass="text-xl text-foreground" />
 					{/each}
 				</dl>
 			{/if}
@@ -178,14 +181,14 @@
 					>
 						<!-- sij iz sredine lika v barvi razreda -->
 						<div
-							class="glow pointer-events-none absolute top-[13.3rem] left-1/2 h-[17rem] w-[13.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
-							style="background: radial-gradient(closest-side, {c} 0%, {c}cc 40%, {c}55 70%, transparent 100%)"
+							class="glow pointer-events-none absolute top-[13.3rem] left-1/2 h-[17rem] w-[13.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
+							style="background: radial-gradient(closest-side, {c} 0%, color-mix(in oklch, {c} 80%, transparent) 40%, color-mix(in oklch, {c} 33%, transparent) 70%, transparent 100%)"
 						></div>
 						<!-- render: širok PNG, lik v sredini (x 42–62 %, y 34–81 %); 31rem slika = lik ~14.5rem, glava ~6rem pod vrhom (prostor za oblaček) -->
 						<img
 							src={h.render}
 							alt=""
-							class="pointer-events-none absolute bottom-0 left-1/2 h-[31rem] max-w-none -translate-x-1/2 translate-y-[7.5rem] drop-shadow-[0_10px_30px_rgba(0,0,0,0.7)] transition-transform duration-500 group-hover:translate-y-[7.1rem]"
+							class="pointer-events-none absolute bottom-0 left-1/2 h-[31rem] max-w-none -translate-x-1/2 translate-y-[7.5rem] drop-shadow-[0_10px_30px_rgba(0,0,0,0.7)] transition-transform duration-300 group-hover:translate-y-[7.1rem]"
 							onerror={() => (broken[h.slug] = true)}
 						/>
 						<span
@@ -200,12 +203,12 @@
 								class="bubble pointer-events-none absolute left-1/2 z-20 w-max max-w-[9.5rem] {i ===
 								0
 									? 'top-0'
-									: 'top-[0.9rem]'} -translate-x-1/2 rounded-[1.1rem] border-2 border-[#1a1208] bg-[#fff8e6] px-2.5 py-1.5 text-center text-[0.75rem] leading-snug font-semibold text-[#1a1208] shadow-[3px_3px_0_#1a1208]"
+									: 'top-[0.9rem]'} -translate-x-1/2 rounded-[1.1rem] border-2 border-bubble-foreground bg-bubble px-2.5 py-1.5 text-center text-xs leading-snug font-semibold text-bubble-foreground shadow-[3px_3px_0_var(--bubble-foreground)]"
 								role="status"
 							>
 								{said}
 								<span
-									class="absolute -bottom-[9px] left-1/2 size-4 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-[#1a1208] bg-[#fff8e6]"
+									class="absolute -bottom-[9px] left-1/2 size-4 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-bubble-foreground bg-bubble"
 								></span>
 							</div>
 						{/if}

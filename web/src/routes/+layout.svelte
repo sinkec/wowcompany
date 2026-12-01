@@ -46,7 +46,7 @@
 
 <Tooltip.Provider delayDuration={250}>
 	<header class="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur">
-		<div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
+		<div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 md:px-6 lg:px-8">
 			<Brand {team} />
 			<MainNav archive={!!archives.data?.length} />
 
@@ -71,11 +71,11 @@
 		</div>
 	</header>
 
-	<main class="mx-auto max-w-6xl px-4 py-8">
+	<main class="mx-auto w-full max-w-7xl px-4 py-8 md:px-6 lg:px-8">
 		{@render children()}
 	</main>
 
-	<footer class="mx-auto max-w-6xl px-4 pb-10 text-center text-xs text-muted-foreground/70">
+	<footer class="mx-auto max-w-7xl px-4 pb-10 md:px-6 lg:px-8 text-center text-xs text-muted-foreground/70">
 		{#if site.data?.socials.length}
 			<div class="mb-3 flex justify-center">
 				<SocialLinks socials={site.data.socials} />

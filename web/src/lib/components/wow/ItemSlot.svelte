@@ -64,7 +64,7 @@
 		<div class="size-11 shrink-0 rounded-md border border-dashed border-border bg-muted/40"></div>
 		<div class="min-w-0">
 			<div class="text-xs text-muted-foreground">{SLOT_LABELS[slot]}</div>
-			{#if EMPTY_SLOT_JOKES[slot]}<div class="truncate text-[11px] text-muted-foreground/80 italic">
+			{#if EMPTY_SLOT_JOKES[slot]}<div class="truncate text-xs text-muted-foreground/80 italic">
 					{EMPTY_SLOT_JOKES[slot]}
 				</div>{/if}
 		</div>

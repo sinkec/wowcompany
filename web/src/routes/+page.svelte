@@ -3,11 +3,12 @@
 	// Roster je na /heroes, lestvice na /leaderboards.
 	import { useQuery, usePaginatedQuery } from 'convex-svelte';
 	import { api } from '#convex/_generated/api.js';
-	import HomeHero from '#lib/components/wow/HomeHero.svelte';
+	import HomeHero, { type HeroStat } from '#lib/components/wow/HomeHero.svelte';
 	import NewsSection from '#lib/components/wow/NewsSection.svelte';
 	import UpcomingEvents from '#lib/components/wow/UpcomingEvents.svelte';
 	import RunRow from '#lib/components/wow/RunRow.svelte';
 	import HomePanel from '#lib/components/wow/HomePanel.svelte';
+	import { rise } from '#lib/motion.js';
 	import { hourNow } from '#lib/calendar.js';
 	import { fmt, weekSince } from '#lib/wow.js';
 
@@ -29,26 +30,22 @@
 	};
 	const stats = $derived(
 		[
-			{ label: 'Adventurers', value: players.length ? fmt(players.length) : null },
+			{ label: 'Adventurers', value: players.length || null },
 			{
 				label: 'Average level',
 				value: withData.length
-					? fmt((sum(withData.map((c) => c.summary?.level)) ?? 0) / withData.length, 1)
-					: null
+					? (sum(withData.map((c) => c.summary?.level)) ?? 0) / withData.length
+					: null,
+				format: (n: number) => fmt(n, 1)
 			},
 			{
 				label: 'Levels this week',
-				value: ((n) => (n == null ? null : `+${fmt(n)}`))(sum(withData.map((c) => c.week?.level)))
+				value: sum(withData.map((c) => c.week?.level)),
+				format: (n: number) => `+${fmt(n)}`
 			},
-			{
-				label: 'Things murdered',
-				value: ((n) => (n == null ? null : fmt(n)))(sum(withData.map((c) => c.summary?.kills)))
-			},
-			{
-				label: 'Times eaten dirt',
-				value: ((n) => (n == null ? null : fmt(n)))(sum(withData.map((c) => c.summary?.deaths)))
-			}
-		].filter((x): x is { label: string; value: string } => x.value != null)
+			{ label: 'Things murdered', value: sum(withData.map((c) => c.summary?.kills)) },
+			{ label: 'Times eaten dirt', value: sum(withData.map((c) => c.summary?.deaths)) }
+		].filter((x): x is HeroStat => x.value != null)
 	);
 	const showRuns = $derived(access.data?.runs !== false && runs.results.length > 0);
 </script>
@@ -70,7 +67,7 @@
 	/>
 
 	<!-- fiksna višina obeh plošč, runi ozki stolpec: brez praznin, klik vodi na podrobnosti -->
-	<div class="grid gap-6 {showRuns ? 'lg:grid-cols-[minmax(0,1fr)_23rem]' : ''}">
+	<div {@attach rise(1)} class="grid gap-6 {showRuns ? 'lg:grid-cols-[minmax(0,1fr)_23rem]' : ''}">
 		<HomePanel
 			title="Coming up"
 			href="/calendar"
@@ -99,5 +96,5 @@
 		{/if}
 	</div>
 
-	<NewsSection news={news.data ?? []} />
+	<div {@attach rise(2)}><NewsSection news={news.data ?? []} /></div>
 </div>

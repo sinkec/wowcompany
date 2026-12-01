@@ -57,7 +57,7 @@
 	{@const req = st.data.request}
 	{#if req}
 		<Alert.Root class="border-destructive/50 bg-destructive/10">
-			<Trash class="text-red-300" />
+			<Trash class="text-danger-text" />
 			<Alert.Title>Deletion requested by {req.mine ? 'you' : req.name} · {ago(req.at)}</Alert.Title>
 			<Alert.Description>“{req.reason}”</Alert.Description>
 			<Alert.Action class="flex gap-2">

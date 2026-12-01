@@ -28,7 +28,7 @@
 			{/if}
 			{#if s?.level != null}
 				<span
-					class="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full border border-primary/60 bg-background text-[11px] font-bold text-primary"
+					class="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full border border-primary/60 bg-background text-xs font-semibold text-primary"
 				>
 					{s.level}
 				</span>
@@ -53,7 +53,7 @@
 				{ l: 'Deaths', v: s.deaths }
 			] as t (t.l)}
 				<div class="rounded-md bg-background/40 py-1">
-					<dt class="text-[10px] tracking-wider text-muted-foreground uppercase">{t.l}</dt>
+					<dt class="text-xs tracking-wider text-muted-foreground uppercase">{t.l}</dt>
 					<dd class="font-semibold tabular-nums">{#if t.v == null}<Locked compact />{:else if 'unknown' in t && t.unknown}–{:else}{fmt(t.v)}{/if}</dd>
 				</div>
 			{/each}
@@ -62,7 +62,7 @@
 
 	<div class="mt-auto flex items-center gap-2 pt-2 text-xs text-muted-foreground">
 		{#if (c.week?.level ?? 0) > 0}
-			<span class="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[#1eff00]">
+			<span class="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-success">
 				<TrendingUp class="size-3" /> +{c.week?.level} lvl this week
 			</span>
 		{/if}

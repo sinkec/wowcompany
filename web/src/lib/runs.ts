@@ -1,17 +1,7 @@
 // Dungeon Runs: formatiranje in (črni) humor za portal.
 
-export function fmtDuration(ms: number): string {
-	const s = Math.max(0, Math.round(ms / 1000));
-	const h = Math.floor(s / 3600);
-	const m = Math.floor((s % 3600) / 60);
-	const sec = String(s % 60).padStart(2, '0');
-	return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
-}
-
-export const fmtNum = (n: number | null | undefined) =>
-	n == null ? '—' : Math.round(n).toLocaleString('en-US');
-export const fmtRate = (n: number | null | undefined) =>
-	n == null ? '—' : n >= 100 ? Math.round(n).toLocaleString('en-US') : n.toFixed(1);
+// števila in trajanje: lib/format.ts (en vir); izvoz tukaj ostane zaradi obstoječih uvozov
+export { fmtDuration, fmtNum, fmtRate, fmtMoney } from './format.js';
 
 // fmtWhen (datum in ura runa) je v lib/datetime.svelte.ts – po uporabnikovih nastavitvah časa.
 
@@ -74,9 +64,8 @@ export const ACTIVE_QUIP = (pct: number) =>
 				: 'Professional spectator';
 
 /** Barva kvalitete predmeta (0 poor … 6 artifact), kot v igri. */
-const QUALITY_HEX = ['#9d9d9d', '#ffffff', '#1eff00', '#0070dd', '#a335ee', '#ff8000', '#e6cc80'];
 export const lootColor = (q: number | null | undefined) =>
-	q == null ? '#e5d9b6' : (QUALITY_HEX[q] ?? '#e5d9b6');
+	q == null || q < 0 || q > 7 ? 'var(--class-none)' : `var(--quality-${q})`;
 export const QUALITY_NAME = ['Poor', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Artifact'];
 
 /** Rekordi (Big Numbers): naslov, opis in beseda med številko in tarčo. */
@@ -93,13 +82,8 @@ export const RECORD_LABEL: Record<RecordKindName, { title: string; quip: string;
 /** Company Parse barva (kot ustaljena lestvica parsov: siva … zlata). */
 export function parseColor(pct: number | null | undefined): string {
 	if (pct == null) return 'var(--muted-foreground)';
-	if (pct >= 100) return '#e5cc80';
-	if (pct >= 99) return '#e268a8';
-	if (pct >= 95) return '#ff8000';
-	if (pct >= 75) return '#a335ee';
-	if (pct >= 50) return '#0070ff';
-	if (pct >= 25) return '#1eff00';
-	return '#9d9d9d';
+	for (const step of [100, 99, 95, 75, 50, 25]) if (pct >= step) return `var(--parse-${step})`;
+	return 'var(--parse-0)';
 }
 
 /** Kratka pripomba k parsu (WoW ton, grobo). */
@@ -119,14 +103,3 @@ export const ROLE_LABEL: Record<'dps' | 'heal' | 'tank', string> = {
 	tank: 'Tank'
 };
 
-/** Bakreniki → "1g 2s 3c" (brez ničel). */
-export function fmtMoney(copper: number): string {
-	const c = Math.round(copper);
-	const g = Math.floor(c / 10_000);
-	const s = Math.floor((c % 10_000) / 100);
-	const r = c % 100;
-	const parts = [g ? `${g}g` : '', s ? `${s}s` : '', r || (!g && !s) ? `${r}c` : ''].filter(
-		Boolean
-	);
-	return parts.join(' ');
-}

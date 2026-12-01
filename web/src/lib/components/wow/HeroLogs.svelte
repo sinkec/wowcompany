@@ -57,13 +57,13 @@
 		<div class="flex flex-wrap gap-3">
 			<Card.Root class="px-4 py-2">
 				<div class="eyebrow">Best Perf. Avg</div>
-				<div class="text-2xl font-bold tabular-nums" style="color: {parseColor(d.bestPerfAvg)}">
+				<div class="text-2xl font-semibold tabular-nums" style="color: {parseColor(d.bestPerfAvg)}">
 					{pctText(d.bestPerfAvg)}
 				</div>
 			</Card.Root>
 			<Card.Root class="px-4 py-2">
 				<div class="eyebrow">Median Perf. Avg</div>
-				<div class="text-2xl font-bold tabular-nums" style="color: {parseColor(d.medianPerfAvg)}">
+				<div class="text-2xl font-semibold tabular-nums" style="color: {parseColor(d.medianPerfAvg)}">
 					{pctText(d.medianPerfAvg)}
 				</div>
 			</Card.Root>

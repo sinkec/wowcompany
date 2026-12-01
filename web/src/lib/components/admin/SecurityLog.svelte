@@ -1,6 +1,8 @@
 <script lang="ts">
 	// Office → System → Security: varnostni dnevnik (zavrnjene zahteve + revizija admin dejanj).
 	// Strežnik: convex/security.ts, lib/securityLog.ts; pravila v docs/SECURITY.md.
+	import EmptyState from '#lib/components/common/EmptyState.svelte';
+	import LoadingBlock from '#lib/components/common/LoadingBlock.svelte';
 	import { useQuery } from 'convex-svelte';
 	import { api } from '#convex/_generated/api.js';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -13,8 +15,8 @@
 	const KINDS: Record<string, { label: string; tone: string; tip: string }> = {
 		unauthorized: { label: 'Bad token', tone: 'text-destructive', tip: 'Unknown, revoked or missing device token.' },
 		forbidden: { label: 'Not a member', tone: 'text-destructive', tip: 'A device of someone who is no longer a member.' },
-		rate_limited: { label: 'Too fast', tone: 'text-[#ff7c0a]', tip: 'More requests than any human needs.' },
-		bad_request: { label: 'Junk data', tone: 'text-[#ff7c0a]', tip: 'Data that makes no sense: a script or a broken app.' },
+		rate_limited: { label: 'Too fast', tone: 'text-warning', tip: 'More requests than any human needs.' },
+		bad_request: { label: 'Junk data', tone: 'text-warning', tip: 'Data that makes no sense: a script or a broken app.' },
 		bad_signature: { label: 'Fake Discord', tone: 'text-destructive', tip: 'A request claiming to be Discord, with a wrong or stale signature.' },
 		admin: { label: 'Admin action', tone: 'text-primary', tip: 'Who changed what in the Office.' }
 	};
@@ -60,11 +62,9 @@
 	</div>
 
 	{#if log.isLoading}
-		<p class="text-sm text-muted-foreground italic">Reading the guard's diary…</p>
+		<LoadingBlock rows={4} height="h-8" label="Reading the guard's diary…" />
 	{:else if !log.data?.rows.length}
-		<p class="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground italic">
-			Quiet. Suspiciously quiet.
-		</p>
+		<EmptyState>Quiet. Suspiciously quiet.</EmptyState>
 	{:else}
 		<Table.Root>
 			<Table.Header>

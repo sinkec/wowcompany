@@ -209,14 +209,14 @@
 						<span
 							class="relative inline-grid size-6 place-items-center rounded-full text-xs tabular-nums {day ===
 							today
-								? 'bg-primary font-bold text-primary-foreground'
+								? 'bg-primary font-semibold text-primary-foreground'
 								: ''}">{partsOf(day).d}</span
 						>
 						<div class="relative mt-0.5 space-y-0.5">
 							{#each list.slice(0, 3) as e (e.id)}
 								<Tip as="div" text={e.title} class="w-full">
 									<button
-										class="flex w-full items-center gap-1 truncate rounded border px-1 py-px text-left text-[0.68rem] leading-tight {KIND_TONE[
+										class="flex w-full items-center gap-1 truncate rounded border px-1 py-px text-left text-xs leading-tight {KIND_TONE[
 											e.kind
 										]} {e.id === eventId ? 'ring-1 ring-primary' : ''}"
 										aria-label={e.title}
@@ -228,7 +228,7 @@
 								</Tip>
 							{/each}
 							{#if list.length > 3}
-								<span class="block px-1 text-[0.65rem] text-muted-foreground"
+								<span class="block px-1 text-xs text-muted-foreground"
 									>+{list.length - 3} more</span
 								>
 							{/if}

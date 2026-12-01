@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingBlock from '#lib/components/common/LoadingBlock.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { errText } from '#lib/errors.js';
 	import { useConvexClient, useQuery } from 'convex-svelte';
@@ -71,7 +72,7 @@
 	</section>
 
 	{#if auth.isLoading}
-		<div class="h-40 animate-pulse rounded-lg bg-muted"></div>
+		<LoadingBlock rows={1} height="h-40" />
 	{:else if !auth.isAuthenticated}
 		<Card.Root class="flex flex-col items-center gap-4 p-10 text-center">
 			<ScrollText class="size-10 text-primary/70" />

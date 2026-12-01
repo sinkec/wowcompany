@@ -11,16 +11,11 @@
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import type { RunListItem } from '#convex/lib/runsView.js';
 	import { classColor } from '#lib/wow.js';
-	import { durationQuip, fmtDuration, resultBadge } from '#lib/runs.js';
+	import { durationQuip, fmtDuration } from '#lib/runs.js';
+	import ResultBadge from '#lib/components/common/ResultBadge.svelte';
 	import { fmtWhen } from '#lib/datetime.svelte.js';
 
 	let { run, highlight }: { run: RunListItem; highlight?: string } = $props();
-	const badge = $derived(resultBadge(run.result));
-	const TONE = {
-		good: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300',
-		mid: 'border-primary/50 bg-primary/15 text-primary',
-		bad: 'border-destructive/50 bg-destructive/15 text-red-300'
-	};
 </script>
 
 <a
@@ -38,14 +33,7 @@
 					>
 						{run.zone}
 					</h3>
-					<span class="rounded border px-2 py-0.5 text-xs font-semibold {TONE[badge.tone]}"
-						>{badge.text}</span
-					>
-					{#if run.result.wipes}
-						<span class="rounded border border-destructive/40 px-2 py-0.5 text-xs text-red-300"
-							>💀 {run.result.wipes} wipe{run.result.wipes === 1 ? '' : 's'}</span
-						>
-					{/if}
+					<ResultBadge result={run.result} />
 				</div>
 				<p class="mt-0.5 text-xs text-muted-foreground">{fmtWhen(run.startedAt)}</p>
 			</div>
@@ -54,7 +42,7 @@
 					<Clock class="size-4 text-primary/70" />
 					{fmtDuration(run.durationMs)}
 				</div>
-				<p class="hidden max-w-52 text-[11px] text-muted-foreground italic sm:block">
+				<p class="hidden max-w-52 text-xs text-muted-foreground italic sm:block">
 					{durationQuip(run.durationMs)}
 				</p>
 			</div>
@@ -71,7 +59,7 @@
 					style="color: {classColor(p.classId ?? undefined)}"
 				>
 					{p.name}
-					{#if p.deaths}<span class="text-xs text-red-300">☠{p.deaths}</span>{/if}
+					{#if p.deaths}<span class="text-xs text-danger-text">☠{p.deaths}</span>{/if}
 				</span>
 			{/each}
 		</div>

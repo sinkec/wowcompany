@@ -269,15 +269,6 @@ export function ago(ms: number | null): string {
 export const errText = (e: unknown) =>
 	typeof e === 'string' ? e : e instanceof Error ? e.message : JSON.stringify(e);
 
-/** WoW item quality colours (0 poor … 6 artifact). */
-export const QUALITY_COLOR = [
-	'#9d9d9d',
-	'#ffffff',
-	'#1eff00',
-	'#0070dd',
-	'#a335ee',
-	'#ff8000',
-	'#e6cc80'
-];
+/** WoW item quality colours (0 poor … 7 heirloom) – tokens `--quality-*` in app.css. */
 export const qualityColor = (q: number | null) =>
-	q == null ? '#e5d9b6' : (QUALITY_COLOR[q] ?? '#e5d9b6');
+	q != null && q >= 0 && q <= 7 ? `var(--quality-${q})` : 'var(--foreground)';

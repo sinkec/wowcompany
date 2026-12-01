@@ -48,10 +48,10 @@
 		<img src="/icon.svg" alt="" class="size-9" />
 		<span class="flex flex-col leading-none">
 			{#if preview}<span
-					class="text-[0.68rem] font-semibold tracking-[0.18em] text-muted-foreground uppercase"
+					class="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase"
 					>{preview}</span
 				>{/if}
-			<span class="mt-0.5 font-display text-lg font-bold text-primary">WowCompany</span>
+			<span class="mt-0.5 font-display text-lg font-semibold text-primary">WowCompany</span>
 		</span>
 		<span class="ml-auto text-xs text-muted-foreground">{brandName(preview)}</span>
 	</div>

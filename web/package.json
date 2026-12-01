@@ -32,9 +32,11 @@
 		"@sveltejs/kit": "^3.0.0",
 		"@sveltejs/vite-plugin-svelte": "^7.2.0",
 		"@tailwindcss/vite": "^4.3.0",
+		"@types/d3-shape": "3.1.7",
 		"@types/node": "^26.6.6",
 		"bits-ui": "^2.20.0",
 		"cn": "^0.5.0",
+		"layerchart": "2.11.0",
 		"mode-watcher": "^1.1.0",
 		"prettier": "^3.8.3",
 		"prettier-plugin-svelte": "^4.1.0",
@@ -52,12 +54,14 @@
 	"dependencies": {
 		"@convex-dev/better-auth": "^0.13.0",
 		"@convex-dev/rate-limiter": "0.4.3",
+		"@fontsource-variable/jetbrains-mono": "5.3.0",
 		"@fontsource/cinzel": "^5.3.0",
 		"@mmailaender/convex-better-auth-svelte": "^0.10.0",
 		"better-auth": "~1.7.16",
-		"chart.js": "^4.6.1",
 		"convex": "^1.49.0",
 		"convex-svelte": "^0.15.1",
+		"d3-shape": "3.2.1",
+		"motion": "14.14.0",
 		"simple-icons": "16.36.0",
 		"tweetnacl": "^1.0.3"
 	}

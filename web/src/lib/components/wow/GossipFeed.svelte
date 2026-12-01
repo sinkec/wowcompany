@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/common/EmptyState.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import type { FeedEvent } from '#lib/types.js';
 	import { sessionHeadline } from '#convex/lib/humor.js';
@@ -22,9 +23,9 @@
 	{#if locked}
 		<Locked what="who did what in the tavern" />
 	{:else if events.length === 0}
-		<p class="py-6 text-center text-sm text-muted-foreground italic">
+		<EmptyState bare>
 			Quiet tavern. Either everyone is online, or everyone is dead.
-		</p>
+		</EmptyState>
 	{:else}
 		<ul class="space-y-3">
 			{#each events as e (e.id)}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingBlock from '#lib/components/common/LoadingBlock.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import Tip from '#lib/components/wow/Tip.svelte';
 	// Company lestvice (docs/STATS.md §5): po dungeonu in bossu najboljši DPS/HPS + najhitrejši cleari.
@@ -50,7 +51,7 @@
 		<Locked what="who parses grey (and who carries)" />
 	{:else if !d}
 		<div class="space-y-3">
-			{#each [1, 2] as i (i)}<div class="h-40 animate-pulse rounded-lg bg-muted"></div>{/each}
+			<LoadingBlock rows={2} height="h-40" />
 		</div>
 	{:else}
 		{#snippet who(slug: string)}

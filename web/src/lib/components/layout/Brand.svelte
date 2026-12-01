@@ -9,11 +9,11 @@
 	<span class="hidden min-w-0 flex-col leading-none lg:flex">
 		{#if team}
 			<span
-				class="max-w-[11rem] truncate text-[0.68rem] font-semibold tracking-[0.18em] text-muted-foreground uppercase"
+				class="max-w-[11rem] truncate text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase"
 				>{team}</span
 			>
 		{/if}
-		<span class="font-display text-lg font-bold text-primary {team ? 'mt-0.5' : ''}"
+		<span class="font-display text-lg font-semibold text-primary {team ? 'mt-0.5' : ''}"
 			>WowCompany</span
 		>
 	</span>

@@ -211,7 +211,7 @@
 			<span>
 				Announce in Discord now, remind one hour before
 				{#if !discordOn}
-					<span class="block text-xs text-amber-300">
+					<span class="block text-xs text-warning">
 						Calendar is switched off for Discord (Discord → Posts → “Company events on the
 						calendar”).
 					</span>

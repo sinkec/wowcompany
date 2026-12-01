@@ -1,16 +1,19 @@
 <script lang="ts">
 	// Ena serija na graf (naslov jo poimenuje, brez legende): stopničasta črta s polnilom v prelivu,
-	// crosshair + tooltip (Chart.js, barve teme).
-	import type { ChartConfiguration } from 'chart.js';
-	import { fmtDate, fmtDateTime } from '#lib/datetime.svelte.js';
-	import ChartCanvas from './ChartCanvas.svelte';
-	import { alpha, baseOptions, chartTheme, crosshair, resolveColor } from '#lib/chart.js';
+	// navpična črta + tooltip ob kazalcu. shadcn `chart` + LayerChart; barva iz tokena (privzeto --chart-1).
+	import { AreaChart, LinearGradient } from 'layerchart';
+	import { curveStepAfter } from 'd3-shape';
+	import * as Chart from '#lib/components/ui/chart/index.js';
+	import EmptyState from '#lib/components/common/EmptyState.svelte';
+	import { fmtDayMonth, fmtDateTime } from '#lib/datetime.svelte.js';
+	import { fmt } from '#lib/format.js';
+	import { prefersReducedMotion } from '#lib/motion.js';
 
 	let {
 		title,
 		points,
-		color,
-		format = (n: number) => n.toLocaleString('en-US'),
+		color = 'var(--chart-1)',
+		format = (n: number) => fmt(n),
 		empty = 'Not enough history yet. Go play, then log out.'
 	}: {
 		title: string;
@@ -20,74 +23,17 @@
 		empty?: string;
 	} = $props();
 
-
-	const config = $derived.by((): ChartConfiguration<'line'> => {
-		const t = chartTheme();
-		const c = color ? resolveColor(color) : t.primary;
-		const base = baseOptions(t);
-		// zadnja vrednost velja do zdaj
-		const pts = points.length ? [...points, { t: Date.now(), v: points[points.length - 1].v }] : [];
-		return {
-			type: 'line',
-			data: {
-				datasets: [
-					{
-						data: pts.map((p) => ({ x: p.t, y: p.v })),
-						borderColor: c,
-						borderWidth: 2,
-						stepped: 'after',
-						pointRadius: 0,
-						pointHoverRadius: 5,
-						pointHoverBorderWidth: 2,
-						pointHoverBorderColor: t.card,
-						pointHoverBackgroundColor: c,
-						fill: true,
-						backgroundColor: (ctx) => {
-							const area = ctx.chart.chartArea;
-							if (!area) return alpha(c, 0.15);
-							const g = ctx.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-							g.addColorStop(0, alpha(c, 0.32));
-							g.addColorStop(1, alpha(c, 0));
-							return g;
-						}
-					}
-				]
-			},
-			options: {
-				...base,
-				plugins: {
-					...base.plugins,
-					tooltip: {
-						...base.plugins.tooltip,
-						displayColors: false,
-						callbacks: {
-							title: (items) => fmtDateTime(items[0].parsed.x ?? 0),
-							label: (item) => format(item.parsed.y ?? 0)
-						}
-					}
-				},
-				scales: {
-					x: {
-						...base.scales.x,
-						type: 'linear',
-						min: pts[0]?.t,
-						max: pts.at(-1)?.t,
-						ticks: {
-							...base.scales.x.ticks,
-							maxTicksLimit: 6,
-							callback: (v) => fmtDate(Number(v))
-						}
-					},
-					y: {
-						...base.scales.y,
-						grace: '8%',
-						ticks: { ...base.scales.y.ticks, callback: (v) => format(Math.round(Number(v))) }
-					}
-				}
-			},
-			plugins: [crosshair]
-		};
-	});
+	// zadnja vrednost velja do zdaj
+	const data = $derived(
+		points.length
+			? [...points, { t: Date.now(), v: points[points.length - 1].v }].map((p) => ({
+					date: new Date(p.t),
+					v: p.v
+				}))
+			: []
+	);
+	const config = $derived({ v: { label: title, color } } satisfies Chart.ChartConfig);
+	const gradientId = $props.id();
 </script>
 
 <figure class="wow-frame rounded-lg p-4">
@@ -98,8 +44,53 @@
 			>{/if}
 	</figcaption>
 	{#if points.length < 2}
-		<p class="py-8 text-center text-sm text-muted-foreground italic">{empty}</p>
+		<EmptyState bare class="h-44">{empty}</EmptyState>
 	{:else}
-		<ChartCanvas config={config as ChartConfiguration} label={title} class="h-44" />
+		<Chart.Container
+			{config}
+			class="aspect-auto h-44 w-full min-w-0 overflow-hidden"
+			role="img"
+			aria-label={title}
+		>
+			<AreaChart
+				{data}
+				x="date"
+				y="v"
+				yNice
+				padding={{ top: 4, right: 8, bottom: 24, left: 36 }}
+				series={[{ key: 'v', label: title, color }]}
+				axis
+				grid={{ y: true, x: false }}
+				props={{
+					area: {
+						curve: curveStepAfter,
+						fill: `url(#${gradientId})`,
+						line: { class: 'stroke-2', stroke: color },
+						motion: prefersReducedMotion() ? undefined : 'tween'
+					},
+					xAxis: { format: (d: Date) => fmtDayMonth(+d), ticks: 4 },
+					yAxis: { format: (n: number) => format(Math.round(n)), ticks: 4 },
+					highlight: { points: { r: 4, fill: color, class: 'stroke-card stroke-2' } }
+				}}
+			>
+				{#snippet belowMarks()}
+					<LinearGradient
+						id={gradientId}
+						vertical
+						stops={[
+							[0, `color-mix(in oklch, ${color} 35%, transparent)`],
+							[1, 'transparent']
+						]}
+					/>
+				{/snippet}
+				{#snippet tooltip()}
+					<Chart.Tooltip
+						indicator="line"
+						labelFormatter={(d: Date) => fmtDateTime(+d)}
+						valueFormatter={format}
+					/>
+				{/snippet}
+			</AreaChart>
+		</Chart.Container>
 	{/if}
 </figure>

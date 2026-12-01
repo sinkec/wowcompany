@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingBlock from '#lib/components/common/LoadingBlock.svelte';
 	import { ask } from '#lib/confirm.svelte.js';
 	import { errText } from '#lib/errors.js';
 	// "My devices" – povezane Companion aplikacije (uporablja /link in /settings).
@@ -33,7 +34,7 @@
 </script>
 
 {#if devices.isLoading}
-	<div class="h-16 animate-pulse rounded-lg bg-muted"></div>
+	<LoadingBlock rows={1} height="h-16" />
 {:else if !devices.data?.length}
 	<p class="text-sm text-muted-foreground italic">
 		No devices yet. Install the Companion, click “Sign in with Google” in it, and it will send you

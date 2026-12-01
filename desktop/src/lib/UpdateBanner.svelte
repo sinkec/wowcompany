@@ -76,7 +76,7 @@
 			>
 			<button class="btn btn-outline" onclick={() => (dismissed = true)}>Later</button>
 		{/if}
-		{#if error}<span class="text-destructive">{error}</span>{/if}
+		{#if error}<span class="text-danger-text">{error}</span>{/if}
 		<span class="ml-auto text-xs text-muted-foreground">The addon in the game updates with it.</span>
 	</div>
 {/if}

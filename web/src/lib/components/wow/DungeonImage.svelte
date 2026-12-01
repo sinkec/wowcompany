@@ -22,14 +22,14 @@
 			src={candidates[tried]}
 			alt=""
 			loading="lazy"
-			class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+			class="size-full object-cover transition-transform duration-300 group-hover:scale-105"
 			onerror={() => tried++}
 		/>
 	{:else}
 		<div
 			class="grid size-full place-items-center bg-[radial-gradient(circle_at_30%_20%,oklch(0.45_0.09_70/45%),transparent_70%)]"
 		>
-			<span class="font-display text-4xl font-bold text-primary/50"
+			<span class="font-display text-4xl font-semibold text-primary/50"
 				>{zone.replace(/^the\s+/i, '')[0]}</span
 			>
 		</div>

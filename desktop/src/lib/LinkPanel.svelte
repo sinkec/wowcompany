@@ -23,7 +23,7 @@
 
 <div class="mx-auto max-w-lg space-y-6 pt-6 text-center">
 	<div class="space-y-2">
-		<h2 class="text-2xl font-bold text-primary">Prove you're one of us</h2>
+		<h2 class="text-2xl font-semibold text-primary">Prove you're one of us</h2>
 		<p class="text-muted-foreground">
 			Link this PC to your WowCompany account. Your browser opens the portal, you sign in with
 			Google and click
@@ -34,7 +34,7 @@
 	<div class="wow-frame space-y-4 rounded-lg p-6">
 		{#if pending}
 			<p class="text-sm text-muted-foreground">Approve this code in your browser:</p>
-			<p class="font-mono text-3xl font-bold tracking-widest text-primary select-text">
+			<p class="font-mono text-3xl font-semibold tracking-widest text-primary select-text">
 				{pending.code}
 			</p>
 			<p class="text-sm text-muted-foreground">

@@ -14,9 +14,22 @@
 	--muted: oklch(0.25 0.015 60);
 	--muted-foreground: oklch(0.7 0.03 80);
 	--accent: oklch(0.3 0.03 70);
-	--destructive: oklch(0.6 0.2 27);
-	--success: oklch(0.72 0.17 145);
+	--destructive: oklch(0.64 0.2 27);
+	--success: oklch(0.8 0.17 145);
+	--warning: oklch(0.78 0.16 60);
+	--info: oklch(0.76 0.11 230);
+	--danger-text: oklch(0.78 0.12 25);
 	--border: oklch(0.55 0.08 80 / 35%);
+	--gold: oklch(0.875 0.179 92.7);
+	/* barve kakovosti predmetov iz igre (kanonične, kot v portalu) */
+	--quality-0: oklch(0.696 0 0);
+	--quality-1: oklch(1 0 0);
+	--quality-2: oklch(0.868 0.293 142.1);
+	--quality-3: oklch(0.556 0.187 255.6);
+	--quality-4: oklch(0.582 0.258 306.7);
+	--quality-5: oklch(0.732 0.186 53);
+	--quality-6: oklch(0.85 0.1 91.2);
+	--quality-7: oklch(0.786 0.148 224.3);
 }
 
 @theme inline {
@@ -33,6 +46,10 @@
 	--color-accent: var(--accent);
 	--color-destructive: var(--destructive);
 	--color-success: var(--success);
+	--color-warning: var(--warning);
+	--color-info: var(--info);
+	--color-danger-text: var(--danger-text);
+	--color-gold: var(--gold);
 	--color-border: var(--border);
 }
 

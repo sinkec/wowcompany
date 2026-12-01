@@ -53,7 +53,7 @@
 {:else if !auth.isLoading && !auth.isAuthenticated}
 	<a
 		href="/join"
-		class="{linkCls} hidden text-muted-foreground hover:text-foreground sm:inline-flex">Join</a
+		class="{linkCls} text-muted-foreground hover:text-foreground max-sm:hidden">Join</a
 	>
 {/if}
 
@@ -61,7 +61,7 @@
 	<a href="/admin" class="{linkCls} relative text-primary" aria-label="Guild Master's Office">
 		<Crown class="size-4" /><span class="hidden md:inline">Office</span>
 		{#if pending}<span
-				class="grid size-5 place-items-center rounded-full bg-destructive text-[11px] font-bold text-white"
+				class="grid size-5 place-items-center rounded-full bg-destructive text-xs font-semibold text-foreground"
 				>{pending}</span
 			>{/if}
 	</a>

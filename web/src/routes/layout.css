@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn-svelte/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 @import "@fontsource/cinzel/600.css";
 @import "@fontsource/cinzel/700.css";
 
@@ -24,7 +25,7 @@
 	--muted-foreground: oklch(0.7 0.03 80);
 	--accent: oklch(0.3 0.03 70);
 	--accent-foreground: oklch(0.95 0.03 85);
-	--destructive: oklch(0.6 0.2 27);
+	--destructive: oklch(0.64 0.2 27); /* ≥ 4.5:1 kot besedilo na kartici */
 	--border: oklch(0.55 0.08 80 / 35%);
 	--input: oklch(0.55 0.08 80 / 35%);
 	--ring: oklch(0.8 0.13 85);
@@ -42,12 +43,88 @@
 	--sidebar-accent-foreground: oklch(0.95 0.03 85);
 	--sidebar-border: oklch(0.55 0.08 80 / 35%);
 	--sidebar-ring: oklch(0.8 0.13 85);
+
+	/* status (pravilnik §4): uspeh, opozorilo, informacija – poleg --destructive */
+	--success: oklch(0.8 0.17 145);
+	--success-foreground: oklch(0.18 0.02 60);
+	--warning: oklch(0.78 0.16 60);
+	--warning-foreground: oklch(0.18 0.02 60);
+	--info: oklch(0.76 0.11 230);
+	--info-foreground: oklch(0.18 0.02 60);
+	--danger-text: oklch(0.78 0.12 25); /* rdeče besedilo na temni podlagi (smrti, wipe) */
+
+	/* podatkovne barve igre (pravilnik §0.4) – kanonične barve razredov, kakovosti in parsov */
+	--class-1: oklch(0.719 0.08 67.9); /* warrior */
+	--class-2: oklch(0.764 0.136 352.8); /* paladin */
+	--class-3: oklch(0.816 0.133 127.9); /* hunter */
+	--class-4: oklch(0.95 0.159 104.8); /* rogue */
+	--class-5: oklch(1 0 0); /* priest */
+	--class-6: oklch(0.531 0.197 19.5); /* death knight */
+	--class-7: oklch(0.556 0.187 255.6); /* shaman */
+	--class-8: oklch(0.772 0.124 219.7); /* mage */
+	--class-9: oklch(0.671 0.149 281.2); /* warlock */
+	--class-10: oklch(0.879 0.214 155.7); /* monk */
+	--class-11: oklch(0.726 0.187 50.9); /* druid */
+	--class-12: oklch(0.551 0.23 316); /* demon hunter */
+	--class-13: oklch(0.602 0.094 176.4); /* evoker */
+	--class-none: oklch(0.886 0.048 91.3);
+	--quality-0: oklch(0.696 0 0); /* poor */
+	--quality-1: oklch(1 0 0); /* common */
+	--quality-2: oklch(0.868 0.293 142.1); /* uncommon */
+	--quality-3: oklch(0.556 0.187 255.6); /* rare */
+	--quality-4: oklch(0.582 0.258 306.7); /* epic */
+	--quality-5: oklch(0.732 0.186 53); /* legendary */
+	--quality-6: oklch(0.85 0.1 91.2); /* artifact */
+	--quality-7: oklch(0.786 0.148 224.3); /* heirloom */
+	--parse-100: oklch(0.85 0.1 91.9);
+	--parse-99: oklch(0.683 0.167 349.7);
+	--parse-95: oklch(0.732 0.186 53);
+	--parse-75: oklch(0.582 0.258 306.7);
+	--parse-50: oklch(0.583 0.229 259.3);
+	--parse-25: oklch(0.868 0.293 142.1);
+	--parse-0: oklch(0.696 0 0);
+
+	/* vrste dogodkov v koledarju */
+	--event-raid: oklch(0.72 0.17 305);
+	--event-pvp: oklch(0.72 0.17 25);
+	--event-leveling: oklch(0.8 0.17 150);
+	--event-social: oklch(0.78 0.15 55);
+	--event-holiday: oklch(0.78 0.11 230);
+
+
+	/* zlata iz igre (rang talenta na maksimumu, Blizzardovo rumeno) */
+	--gold: oklch(0.875 0.179 92.7);
+
+	/* hero oblački (strip) */
+	--bubble: oklch(0.98 0.02 90);
+	--bubble-foreground: oklch(0.2 0.03 70);
 }
 
 @theme inline {
 	--font-sans: 'Inter Variable', sans-serif;
+	--font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 	--font-display: 'Cinzel', serif;
-	--color-gold: #ffd100;
+	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
+	--color-warning: var(--warning);
+	--color-warning-foreground: var(--warning-foreground);
+	--color-info: var(--info);
+	--color-info-foreground: var(--info-foreground);
+	--color-danger-text: var(--danger-text);
+	--color-gold: var(--gold);
+	--color-quality-0: var(--quality-0);
+	--color-quality-1: var(--quality-1);
+	--color-quality-2: var(--quality-2);
+	--color-quality-3: var(--quality-3);
+	--color-quality-4: var(--quality-4);
+	--color-quality-5: var(--quality-5);
+	--color-event-raid: var(--event-raid);
+	--color-event-pvp: var(--event-pvp);
+	--color-event-leveling: var(--event-leveling);
+	--color-event-social: var(--event-social);
+	--color-event-holiday: var(--event-holiday);
+	--color-bubble: var(--bubble);
+	--color-bubble-foreground: var(--bubble-foreground);
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);
 	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -211,16 +288,8 @@
 			0 6px 24px oklch(0 0 0 / 45%);
 		background-image: linear-gradient(180deg, oklch(0.24 0.016 60), oklch(0.19 0.012 60));
 	}
-	/* počasno pojavljanje ob nalaganju (spoštuje prefers-reduced-motion) */
-	.rise {
-		animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-	}
-	@keyframes rise {
-		from {
-			opacity: 0;
-			transform: translateY(12px);
-		}
-	}
+	/* počasen premik ozadja v heroju (dekoracija, izjema od ≤ 300 ms; ob reduce-motion izklopljen).
+	   Prihod vsebine: lib/motion.ts → rise() */
 	.drift {
 		animation: drift 30s ease-in-out infinite alternate;
 	}
@@ -233,7 +302,6 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.rise,
 		.drift {
 			animation: none;
 		}
@@ -257,12 +325,12 @@
 		border-radius: 0 0.5rem 0.5rem 0;
 	}
 	.wow-scroll::-webkit-scrollbar-thumb {
-		background: linear-gradient(180deg, #ffe9a3, #e3b04b 45%, #9a6a1f);
+		background: linear-gradient(180deg, oklch(0.94 0.08 90), var(--primary) 45%, oklch(0.55 0.11 70));
 		border: 2px solid oklch(0.14 0.01 60);
 		border-radius: 999px;
 	}
 	.wow-scroll::-webkit-scrollbar-thumb:hover {
-		background: linear-gradient(180deg, #fff3c9, #f0c25e 45%, #b07a24);
+		background: linear-gradient(180deg, oklch(0.97 0.05 90), oklch(0.85 0.13 85) 45%, oklch(0.62 0.12 70));
 	}
 	.wow-scroll::-webkit-scrollbar-corner {
 		background: transparent;

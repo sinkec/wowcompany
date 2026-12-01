@@ -1,4 +1,6 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/common/EmptyState.svelte';
+	import LoadingBlock from '#lib/components/common/LoadingBlock.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import Tip from './Tip.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
@@ -532,11 +534,11 @@
 </script>
 
 {#if rq.isLoading}
-	<div class="h-96 animate-pulse rounded-lg bg-muted"></div>
+	<LoadingBlock rows={1} height="h-96" />
 {:else if !rq.data}
-	<p class="panel text-center text-sm text-muted-foreground italic">
+	<EmptyState framed>
 		No replay for this run. Runs recorded with Companion v0.1.12 or newer have one.
-	</p>
+	</EmptyState>
 {:else}
 	<div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
 		<!-- zemljevid -->
@@ -854,7 +856,7 @@
 								style="width: {(s.dps / maxDps) * 100}%; background: {c}"
 							></div>
 						</div>
-						<div class="mt-0.5 flex justify-between text-[11px] text-muted-foreground tabular-nums">
+						<div class="mt-0.5 flex justify-between text-xs text-muted-foreground tabular-nums">
 							<span>{fmtNum(s.damage)} dmg · {fmtNum(s.healing)} heal</span>
 							<span>{s.hps ? `${fmtNum(s.hps)} HPS` : ''}{s.deaths ? ` · ${s.deaths}☠` : ''}</span>
 						</div>

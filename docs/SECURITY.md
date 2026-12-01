@@ -56,7 +56,7 @@ Vercelu) → Discord (webhook, bot, slash ukazi). Pravila, ki jih mora upošteva
 | `Cross-Origin-Opener-Policy` | `same-origin-allow-popups` (Google prijava odpre okno) |
 
 **CSP** (SvelteKit `kit.csp`, `mode: 'auto'` → nonce za lastne skripte), v `web/vite.config.ts`:
-`default-src 'self'`, `script-src 'self'` (+ nonce), `style-src 'self' 'unsafe-inline'` (Svelte prehodi in Chart.js),
+`default-src 'self'`, `script-src 'self'` (+ nonce), `style-src 'self' 'unsafe-inline'` (Svelte prehodi, LayerChart, motion),
 `img-src 'self' data: blob: https:` (Blizzard render/CDN), `connect-src 'self' https://*.convex.cloud wss://*.convex.cloud
 https://*.convex.site https://api.github.com` (zadnja izdaja Companiona), `frame-ancestors 'none'`, `base-uri 'self'`,
 `form-action 'self'`, `object-src 'none'`, `upgrade-insecure-requests`.

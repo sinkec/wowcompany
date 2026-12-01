@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoadingBlock from '#lib/components/common/LoadingBlock.svelte';
 	import RunDeleteControl from '#lib/components/runs/RunDeleteControl.svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import Tip from '#lib/components/wow/Tip.svelte';
@@ -34,9 +35,10 @@
 		lootColor,
 		QUALITY_NAME,
 		RECORD_KINDS,
-		RECORD_LABEL,
-		resultBadge
+		RECORD_LABEL
 	} from '#lib/runs.js';
+	import ResultBadge from '#lib/components/common/ResultBadge.svelte';
+	import { TONE_BADGE, TONE_FILL, TONE_TEXT } from '#lib/tones.js';
 	import { fmtWhen } from '#lib/datetime.svelte.js';
 
 	const id = $derived(page.params.id ?? '');
@@ -103,7 +105,6 @@
 	const names = $derived(Object.fromEntries((run?.party ?? []).map((p) => [p.slug, p.name])));
 	const classes = $derived(Object.fromEntries((run?.party ?? []).map((p) => [p.slug, p.classId])));
 	const tracked = $derived(new Set((run?.party ?? []).filter((p) => p.tracked).map((p) => p.slug)));
-	const badge = $derived(run ? resultBadge(run.result) : null);
 	const players = $derived([...(run?.players ?? [])].sort((a, b) => b.damage - a.damage));
 	const maxDps = $derived(Math.max(1, ...players.map((p) => p.dps)));
 	const maxHps = $derived(Math.max(1, ...players.map((p) => p.hps)));
@@ -309,11 +310,6 @@
 	let spellsFor = $state<string | null>(null);
 	const spellPlayer = $derived(players.find((p) => p.slug === spellsFor) ?? players[0] ?? null);
 
-	const TONE = {
-		good: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300',
-		mid: 'border-primary/50 bg-primary/15 text-primary',
-		bad: 'border-destructive/50 bg-destructive/15 text-red-300'
-	};
 	const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 </script>
 
@@ -333,7 +329,7 @@
 	</div>
 
 	{#if q.isLoading}
-		<div class="h-48 animate-pulse rounded-lg bg-muted"></div>
+		<LoadingBlock rows={1} height="h-48" />
 	{:else if q.data?.locked}
 		<Locked what="our dungeon runs (and the bodies we left behind)" />
 	{:else if !run}
@@ -377,23 +373,14 @@
 						<div class="min-w-0 flex-1 space-y-1">
 							<div class="flex flex-wrap items-center gap-2">
 								<h1 class="page-title">{run.zone}</h1>
-								{#if badge}<span
-										class="rounded border px-2 py-0.5 text-sm font-semibold {TONE[badge.tone]}"
-										>{badge.text}</span
-									>{/if}
-								{#if run.result.wipes}
-									<span
-										class="rounded border border-destructive/40 px-2 py-0.5 text-sm text-red-300"
-										>💀 {run.result.wipes} wipe{run.result.wipes === 1 ? '' : 's'}</span
-									>
-								{/if}
+								<ResultBadge result={run.result} size="sm" />
 							</div>
 							<p class="text-sm text-muted-foreground">
 								{fmtWhen(run.startedAt)} · {END_REASON[run.endReason] ?? run.endReason}
 							</p>
 						</div>
 						<div class="text-right">
-							<div class="flex items-center justify-end gap-2 text-3xl font-bold tabular-nums">
+							<div class="flex items-center justify-end gap-2 text-3xl font-semibold tabular-nums">
 								<Clock class="size-6 text-primary/70" />
 								{fmtDuration(run.durationMs)}
 							</div>
@@ -465,11 +452,8 @@
 				</Card.Root>
 			{:else}
 				<Card.Root class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
-					<h1 class="font-display text-xl font-bold text-primary">{run.zone}</h1>
-					{#if badge}<span
-							class="rounded border px-2 py-0.5 text-xs font-semibold {TONE[badge.tone]}"
-							>{badge.text}</span
-						>{/if}
+					<h1 class="font-display text-xl font-semibold text-primary">{run.zone}</h1>
+					<ResultBadge result={run.result} wipes={false} />
 					<span class="text-sm text-muted-foreground">{fmtWhen(run.startedAt)}</span>
 					<span class="flex flex-wrap gap-x-2 text-sm">
 						{#each run.party as p (p.slug)}<span style="color: {classColor(p.classId ?? undefined)}"
@@ -570,7 +554,7 @@
 													style="color: {classColor(p.classId ?? undefined)}">{p.name}</span
 												>
 												{#if p.recorder}<Tip
-														class="ml-1 text-[10px] text-muted-foreground"
+														class="ml-1 text-xs text-muted-foreground"
 														text="Uploaded this run">📣</Tip
 													>{/if}
 											</Table.Cell>
@@ -587,7 +571,7 @@
 											</Table.Cell>
 											<Table.Cell class="px-3 py-2 text-right tabular-nums">
 												{fmtNum(p.damage)}
-												<div class="text-[10px] text-muted-foreground">
+												<div class="text-xs text-muted-foreground">
 													{pct(p.damage, totalDmg)}%
 												</div>
 											</Table.Cell>
@@ -595,7 +579,7 @@
 												<div class="flex items-center gap-2">
 													<div class="h-2 flex-1 overflow-hidden rounded bg-muted">
 														<div
-															class="h-full rounded bg-emerald-500/80"
+															class="h-full rounded bg-success/80"
 															style="width: {(p.hps / maxHps) * 100}%"
 														></div>
 													</div>
@@ -612,18 +596,18 @@
 												{fmtNum(p.damageTaken)}
 												<div class="mt-1 h-1 overflow-hidden rounded bg-muted">
 													<div
-														class="h-full bg-red-500/70"
+														class="h-full bg-destructive/70"
 														style="width: {(p.damageTaken / maxTaken) * 100}%"
 													></div>
 												</div>
 											</Table.Cell>
 											<Table.Cell
 												class="px-3 py-2 text-right tabular-nums {p.environmentalTaken
-													? 'text-orange-300'
+													? 'text-warning'
 													: 'text-muted-foreground'}"
 												>{p.environmentalTaken ? fmtNum(p.environmentalTaken) : ''}</Table.Cell
 											>
-											<Table.Cell class="px-3 py-2 text-right text-red-300 tabular-nums">
+											<Table.Cell class="px-3 py-2 text-right text-danger-text tabular-nums">
 												{#if p.deaths == null}<Locked compact />{:else}{p.deaths || ''}{/if}
 											</Table.Cell>
 											<Table.Cell class="px-3 py-2 text-right tabular-nums"
@@ -676,7 +660,7 @@
 							{#each habits as h (h.title)}
 								<Card.Root class="p-4">
 									<div class="eyebrow">{h.title}</div>
-									<div class="mt-1 text-2xl font-bold text-primary tabular-nums">{h.value}</div>
+									<div class="mt-1 text-2xl font-semibold text-primary tabular-nums">{h.value}</div>
 									<div class="mt-1 text-sm">
 										<span
 											class="font-semibold"
@@ -718,7 +702,7 @@
 									<ul class="mt-2 space-y-1 text-sm">
 										{#each run.enemyHeals ?? [] as e (e.name)}
 											<li class="flex justify-between gap-2">
-												<span>{e.name}</span><span class="text-[#1eff00] tabular-nums"
+												<span>{e.name}</span><span class="text-success tabular-nums"
 													>+{fmtNum(e.amount)}</span
 												>
 											</li>
@@ -741,7 +725,7 @@
 										<div class="eyebrow">
 											{RECORD_LABEL[kind].title}
 										</div>
-										<div class="mt-1 text-3xl font-bold text-primary tabular-nums">
+										<div class="mt-1 text-3xl font-semibold text-primary tabular-nums">
 											{fmtNum(best.amount)}
 										</div>
 										<div class="mt-1 text-sm">
@@ -838,10 +822,10 @@
 								<h3 class="font-display text-lg font-semibold text-primary">{s.name}</h3>
 								<span
 									class="rounded border px-2 py-0.5 text-xs font-semibold {s.result === 'kill'
-										? TONE.good
+										? TONE_BADGE.good
 										: s.result === 'wipe'
-											? TONE.bad
-											: TONE.mid}"
+											? TONE_BADGE.bad
+											: TONE_BADGE.mid}"
 								>
 									{s.result === 'kill'
 										? 'Killed'
@@ -1054,7 +1038,7 @@
 																		onerror={iconFallback}
 																	/>{/if}
 																<span
-																	class="absolute right-0 bottom-0 bg-background/80 px-0.5 text-[9px] leading-none tabular-nums"
+																	class="absolute right-0 bottom-0 bg-background/80 px-0.5 text-xs leading-none tabular-nums"
 																	>{g.ilvl}</span
 																>
 															</Tip>
@@ -1143,7 +1127,7 @@
 								<span class="text-sm text-muted-foreground">
 									{#if d.killer}murdered by <b class="text-foreground">{d.killer}</b>{:else}killed
 										by gravity, lava or their own stupidity{/if}
-									{#if d.killingBlow}with <b class="text-red-300">{d.killingBlow}</b>{/if}
+									{#if d.killingBlow}with <b class="text-danger-text">{d.killingBlow}</b>{/if}
 								</span>
 								<span class="ml-auto text-sm text-muted-foreground tabular-nums"
 									>at {fmtDuration(d.atMs)}</span
@@ -1163,8 +1147,8 @@
 											</span>
 											<span
 												class="text-right font-semibold {r.amount < 0
-													? 'text-red-300'
-													: 'text-emerald-300'}"
+													? 'text-danger-text'
+													: 'text-success'}"
 											>
 												{r.amount > 0 ? '+' : ''}{fmtNum(r.amount)}{r.overkill
 													? ` (${fmtNum(r.overkill)} overkill)`
@@ -1177,7 +1161,7 @@
 														text="{fmtNum(r.hp)} / {fmtNum(r.maxHp)} HP"
 													>
 														<span
-															class="block h-full bg-emerald-500/80"
+															class="block h-full bg-success/80"
 															style="width: {pct(r.hp, r.maxHp)}%"
 														></span>
 													</Tip>
@@ -1209,7 +1193,7 @@
 									<div class="grid grid-cols-2 gap-2">
 										<div>
 											<div class="text-xs text-muted-foreground uppercase">Experience</div>
-											<div class="text-lg font-bold text-primary tabular-nums">{fmtNum(g.xp)}</div>
+											<div class="text-lg font-semibold text-primary tabular-nums">{fmtNum(g.xp)}</div>
 											<div class="text-xs text-muted-foreground tabular-nums">
 												{fmtNum(Math.round(g.xp / hours))}/h{#if g.xpBonus}
 													· {fmtNum(g.xpBonus)} group bonus{/if}
@@ -1217,7 +1201,7 @@
 										</div>
 										<div>
 											<div class="text-xs text-muted-foreground uppercase">Money</div>
-											<div class="text-lg font-bold text-primary tabular-nums">
+											<div class="text-lg font-semibold text-primary tabular-nums">
 												{fmtMoney(g.copper)}
 											</div>
 											<div class="text-xs text-muted-foreground tabular-nums">
@@ -1344,7 +1328,7 @@
 														{#each sortedEntries(r) as e (e.slug)}
 															<span class={e.choice === 'pass' ? 'text-muted-foreground' : ''}>
 																<span
-																	class={r.winner === e.slug ? 'font-bold' : ''}
+																	class={r.winner === e.slug ? 'font-semibold' : ''}
 																	style="color: {e.choice === 'pass'
 																		? 'inherit'
 																		: classColor(classes[e.slug] ?? undefined)}"
@@ -1509,7 +1493,7 @@
 												<div class="h-1 overflow-hidden rounded bg-muted">
 													<div
 														class="h-full {label === 'Healing'
-															? 'bg-emerald-500/80'
+															? 'bg-success/80'
 															: 'bg-primary/80'}"
 														style="width: {pct(s.amount, total)}%"
 													></div>
@@ -1520,7 +1504,7 @@
 												>{pct(s.amount, total)}%</span
 											>
 										</div>
-										<div class="-mt-0.5 mb-1 text-[10px] text-muted-foreground">
+										<div class="-mt-0.5 mb-1 text-xs text-muted-foreground">
 											{s.hits} hit{s.hits === 1 ? '' : 's'} · {s.hits
 												? Math.round((s.crits / s.hits) * 100)
 												: 0}% crit

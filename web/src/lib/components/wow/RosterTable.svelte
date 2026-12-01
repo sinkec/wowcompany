@@ -24,7 +24,7 @@
 		sort: TableSort<RosterKey>;
 		onsort?: () => void;
 	} = $props();
-	const head = 'h-[34px] text-[11px] tracking-wider text-muted-foreground uppercase';
+	const head = 'h-[34px] text-xs tracking-wider text-muted-foreground uppercase';
 </script>
 
 <Card.Root class="h-full overflow-hidden">
@@ -81,11 +81,11 @@
 									style="color: {color}">{c.displayName}</span
 								>
 								{#if s}
-									<span class="block truncate text-[11px] text-muted-foreground"
+									<span class="block truncate text-xs text-muted-foreground"
 										>{s.race ?? ''} {s.className ?? ''}</span
 									>
 								{:else}
-									<span class="block text-[11px] text-muted-foreground italic"
+									<span class="block text-xs text-muted-foreground italic"
 										>awaiting Blizzard…</span
 									>
 								{/if}

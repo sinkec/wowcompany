@@ -57,14 +57,14 @@
 						src={lead.image}
 						alt=""
 						loading="lazy"
-						class="absolute inset-0 -z-10 size-full object-cover opacity-70 transition duration-700 group-hover:scale-105 group-hover:opacity-90"
+						class="absolute inset-0 -z-10 size-full object-cover opacity-70 transition duration-300 group-hover:scale-105 group-hover:opacity-90"
 					/>
 				{/if}
 				<div
 					class="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/70 to-transparent"
 				></div>
 				<div class="flex items-center gap-2">{@render tag(lead)}</div>
-				<h3 class="mt-1 font-display text-xl font-bold text-foreground group-hover:text-primary md:text-2xl">
+				<h3 class="mt-1 font-display text-xl font-semibold text-foreground group-hover:text-primary md:text-2xl">
 					{lead.title}
 					{#if external(lead.url)}<ExternalLink class="ml-1 inline size-4 opacity-60" />{/if}
 				</h3>

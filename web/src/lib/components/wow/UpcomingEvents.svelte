@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Naslednji dogodki (naslovnica): ena vrstica na dogodek – datum, naslov, čas, kdo pride.
 	// Klik odpre dogodek v koledarju.
+	import LoadingBlock from '#lib/components/common/LoadingBlock.svelte';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import Users from '@lucide/svelte/icons/users';
 	import type { CalendarEvent } from '#convex/calendar.js';
@@ -12,7 +13,7 @@
 
 {#if loading}
 	<div class="space-y-2 p-3">
-		{#each [1, 2, 3, 4] as i (i)}<div class="h-11 animate-pulse rounded-md bg-muted"></div>{/each}
+		<LoadingBlock rows={4} height="h-11" />
 	</div>
 {:else if !events.length}
 	<div class="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
@@ -35,10 +36,10 @@
 							e.kind
 						] ?? ''}"
 					>
-						<span class="text-[0.6rem] font-semibold tracking-wider uppercase"
+						<span class="text-xs font-semibold tracking-wider uppercase"
 							>{monthShort(e.startAt)}</span
 						>
-						<span class="font-display text-base font-bold">{partsOf(e.startAt).d}</span>
+						<span class="font-display text-base font-semibold">{partsOf(e.startAt).d}</span>
 					</div>
 					<div class="min-w-0 flex-1">
 						<p class="truncate text-sm font-semibold group-hover:text-primary">

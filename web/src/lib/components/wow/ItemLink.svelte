@@ -23,17 +23,17 @@
 		detail = null
 	}: { name: string; color: string; detail?: Detail | null } = $props();
 
-	const GREEN = '#1eff00';
+	const GREEN = 'var(--quality-2)';
 	const lines = $derived.by(() => {
 		const out: TooltipLine[] = [];
 		const add = (text: string, color: string | null = null, right: string | null = null) =>
 			out.push({ text, color, right });
 		add(name);
 		if (!detail) {
-			add('No details yet – they come with the next drop looted with the addon 0.6.2+.', '#9d9d9d');
+			add('No details yet – they come with the next drop looted with the addon 0.6.2+.', 'var(--quality-0)');
 			return out;
 		}
-		if (detail.ilvl) add(`Item Level ${detail.ilvl}`, '#ffd100');
+		if (detail.ilvl) add(`Item Level ${detail.ilvl}`, 'var(--gold)');
 		if (detail.bind) add(detail.bind);
 		if (detail.slot || detail.subkind) add(detail.slot ?? '', null, detail.subkind);
 		for (const l of detail.lines) {
