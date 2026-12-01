@@ -21,14 +21,16 @@ export const discordFields = internalQuery({
 });
 
 export const unposted = internalQuery({
-	args: {},
-	handler: async (ctx) => {
+	args: { now: v.number() },
+	handler: async (ctx, { now }) => {
 		const events = await ctx.db
 			.query('events')
 			.withIndex('by_posted', (q) => q.eq('postedAt', undefined))
 			.take(40);
 		const out = [];
 		for (const e of events) {
+			// še čaka na opremo iz igre (Companion): pošlje se, ko pride, ali po čakanju
+			if (e.awaitGearUntil && e.awaitGearUntil > now) continue;
 			const p = await ctx.db.get(e.playerId);
 			out.push({
 				id: e._id,
@@ -63,7 +65,7 @@ export const postPending = internalAction({
 			slug: string | null;
 			payload: Payload;
 		};
-		const raw: Raw[] = await ctx.runQuery(internal.discord.unposted, {});
+		const raw: Raw[] = await ctx.runQuery(internal.discord.unposted, { now: Date.now() });
 		if (!raw.length) return { posted: 0, skipped: 0 };
 		const fields: string[] = await ctx.runQuery(internal.discord.discordFields, {});
 		// "Last seen" izklopljen za Discord = objave sej izklopljene (objava razkrije čas odjave)

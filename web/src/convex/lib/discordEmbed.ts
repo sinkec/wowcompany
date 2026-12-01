@@ -26,17 +26,17 @@ export type Payload = {
 	classId: number;
 	avatar: string | null;
 	level: Range;
-	ilvl: Range;
+	ilvl: Range | null; // null = brez opreme iz igre (item level je samo iz addona)
 	kills: number;
 	deaths: number;
 	quests: number;
 	honorableKills: number;
-	newItems: { name: string; quality: string; slot: string; ilvl: number }[];
+	newItems: { itemId?: number; name: string; quality: string; slot: string; ilvl: number }[];
 	race?: string;
 	className?: string;
 	faction?: string;
 	guild?: string | null;
-	ilvlAverage?: Range;
+	ilvlAverage?: Range | null;
 	achievementPoints?: number;
 	counters?: Record<string, number>;
 	professions?: { name: string; from: number; to: number; max: number }[];

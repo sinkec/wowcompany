@@ -406,3 +406,8 @@ na disk) → Companion `POST /companion/gear` ob spremembi (`gear-sent.json`) �
 - **28. 11. (addon 0.7.3, Companion 0.1.24):** ob `PLAYER_LOGOUT` igra ne vrne več opreme in statistik (vse 0,
   `GEAR` manjkal, `CHAR` same ničle – zadnji izvoz je povozil dobrega). Addon si zapomni zadnji dobri vrstici
   (`db.lastChar`, `db.lastGear`; ob vstopu v svet +5 s in ob menjavi opreme) in ju ob odjavi zapiše namesto ničel.
+- **1. 12.:** item level je **samo iz igre** (odločitev lastnika): `withGameGear` vedno prepiše Blizzardovega, kjer
+  igra pove; dogodek seje (Discord) ima ilvl samo, če ima junak opremo iz igre. Objava seje z novimi predmeti, ki
+  jih Companion še ni poslal, čaka (`events.awaitGearUntil`, največ 10 min); `ingestGear` jo dopolni
+  (`sessionWithGear`) in sproži objavo. Vzrok: 30. 11./1. 12. je Chugga dobil nove predmete, poll je objavo
+  sestavil pred Companionovim pošiljanjem → »ilvl 0«.

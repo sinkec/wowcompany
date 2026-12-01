@@ -191,7 +191,9 @@ export default defineSchema({
 		at: v.number(),
 		type: v.string(),
 		payload: v.any(),
-		postedAt: v.optional(v.number())
+		postedAt: v.optional(v.number()),
+		// objava seje čaka na opremo iz igre (Companion jo pošlje po odjavi), največ do tega časa
+		awaitGearUntil: v.optional(v.number())
 	})
 		.index('by_at', ['at'])
 		.index('by_player_id_and_at', ['playerId', 'at'])

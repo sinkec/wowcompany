@@ -43,8 +43,8 @@ export function cleanGear(c: unknown, now: number): (GameGear & { name: string }
 const whole = (n: number) => Math.floor(n + 1e-9);
 
 /**
- * Povzetek in oprema z item leveli iz igre, kjer jih Blizzard nima (0). Kar Blizzard da, ostane.
- * Vrne iste objekte, ko ni česa dopolniti.
+ * Povzetek in oprema z item leveli iz igre (addon + Companion). Igra ima vedno prednost: item level
+ * pride iz igre, Blizzardov ostane samo, kjer igra ne pove ničesar. Vrne iste objekte, ko ni sprememb.
  */
 export function withGameGear<
 	S extends { ilvlEquipped: number; ilvlAverage: number },
@@ -52,9 +52,10 @@ export function withGameGear<
 >(summary: S, details: D, gear: GameGear | null): { summary: S; details: D } {
 	if (!gear) return { summary, details };
 	let s = summary;
-	if (!(summary.ilvlEquipped > 0) && gear.ilvl > 0) s = { ...s, ilvlEquipped: whole(gear.ilvl) };
-	if (!(summary.ilvlAverage > 0) && (gear.ilvlBest > 0 || gear.ilvl > 0))
-		s = { ...s, ilvlAverage: whole(Math.max(gear.ilvlBest, gear.ilvl)) };
+	if (gear.ilvl > 0 && summary.ilvlEquipped !== whole(gear.ilvl))
+		s = { ...s, ilvlEquipped: whole(gear.ilvl) };
+	const best = whole(Math.max(gear.ilvlBest, gear.ilvl));
+	if (best > 0 && summary.ilvlAverage !== best) s = { ...s, ilvlAverage: best };
 
 	let d = details;
 	const byId = new Map<number, number>();
@@ -63,24 +64,56 @@ export function withGameGear<
 		let changed = false;
 		const equipment = (details.equipment as Item[]).map((it) => {
 			const lvl = byId.get(it.itemId);
-			if (it.ilvl > 0 || !lvl) return it;
+			if (!lvl || it.ilvl === lvl) return it;
 			changed = true;
-			const tooltip = it.tooltip ?? [];
-			const has = tooltip.some((l) => /^Item Level\b/.test(l.text));
+			const tooltip = (it.tooltip ?? []).filter((l) => !/^Item Level\b/.test(l.text));
 			return {
 				...it,
 				ilvl: lvl,
 				// takoj za imenom (prva vrstica), kot pri Blizzardu
-				tooltip: has
-					? tooltip
-					: [
-							...tooltip.slice(0, 1),
-							{ text: `Item Level ${lvl}`, color: '#ffd100', right: null },
-							...tooltip.slice(1)
-						]
+				tooltip: [
+					...tooltip.slice(0, 1),
+					{ text: `Item Level ${lvl}`, color: '#ffd100', right: null },
+					...tooltip.slice(1)
+				]
 			};
 		});
 		if (changed) d = { ...d, equipment };
 	}
 	return { summary: s, details: d };
+}
+
+/** Ali oprema iz igre že pozna vse te predmete (sicer Companion nove še ni poslal). */
+export const gearKnows = (gear: GameGear | null, itemIds: number[]) => {
+	if (!gear) return false;
+	const known = new Set(gear.items.map((g) => g.itemId));
+	return itemIds.every((id) => known.has(id));
+};
+
+/** Item leveli iz igre v objavi seje (Discord), ko oprema pride po dogodku. */
+export function sessionWithGear<
+	P extends {
+		ilvl?: { from: number; to: number } | null;
+		ilvlAverage?: { from: number; to: number } | null;
+		newItems?: { itemId?: number; ilvl: number }[];
+	}
+>(payload: P, gear: GameGear): P {
+	const byId = new Map<number, number>();
+	for (const g of gear.items) if (g.ilvl) byId.set(g.itemId, g.ilvl);
+	const best = whole(Math.max(gear.ilvlBest, gear.ilvl));
+	return {
+		...payload,
+		...(payload.ilvl && gear.ilvl > 0 ? { ilvl: { ...payload.ilvl, to: whole(gear.ilvl) } } : {}),
+		...(payload.ilvlAverage && best > 0
+			? { ilvlAverage: { ...payload.ilvlAverage, to: best } }
+			: {}),
+		...(payload.newItems
+			? {
+					newItems: payload.newItems.map((i) => {
+						const lvl = i.itemId ? byId.get(i.itemId) : undefined;
+						return lvl ? { ...i, ilvl: lvl } : i;
+					})
+				}
+			: {})
+	};
 }

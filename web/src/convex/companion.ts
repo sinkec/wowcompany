@@ -16,7 +16,7 @@ import {
 } from './_generated/server.js';
 import { getViewer } from './lib/access.js';
 import { itemById, itemByName, itemIcon, mapLimit, slugify } from './lib/blizzard.js';
-import { cleanGear, withGameGear } from './lib/gameGear.js';
+import { cleanGear, sessionWithGear, withGameGear } from './lib/gameGear.js';
 import {
 	addRecorder,
 	beatsRecord,
@@ -745,6 +745,7 @@ export const ingestGear = internalMutation({
 
 		const now = Date.now();
 		let updated = 0;
+		let released = 0;
 		const ignored: string[] = [];
 		for (const raw of characters.slice(0, 10)) {
 			const c = cleanGear(raw, now);
@@ -784,8 +785,23 @@ export const ingestGear = internalMutation({
 					});
 				if (merged.details !== d) await ctx.db.patch('details', d._id, { equipment: merged.details.equipment });
 			}
+			// objave sej, ki čakajo na to opremo: item leveli iz igre, nato takoj na Discord
+			const recent = await ctx.db
+				.query('events')
+				.withIndex('by_player_id_and_at', (q) => q.eq('playerId', player._id))
+				.order('desc')
+				.take(5);
+			for (const e of recent) {
+				if (e.postedAt !== undefined || e.awaitGearUntil === undefined) continue;
+				await ctx.db.patch('events', e._id, {
+					payload: sessionWithGear(e.payload, gear),
+					awaitGearUntil: undefined
+				});
+				released++;
+			}
 			updated++;
 		}
+		if (released) await ctx.scheduler.runAfter(0, internal.discord.postPending, {});
 		return { updated, ignored };
 	}
 });

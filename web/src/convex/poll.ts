@@ -7,7 +7,10 @@ import { classSpecs, get, getCharacterParts, itemIcon, mapLimit, profileNs, tale
 import { itemIds, normalize, talentRefs, type Item } from './lib/normalize.js';
 import { getSettings } from './lib/settings.js';
 import { sameFields } from './lib/same.js';
-import { withGameGear } from './lib/gameGear.js';
+import { gearKnows, withGameGear } from './lib/gameGear.js';
+
+/** Kako dolgo objava seje čaka, da Companion pošlje opremo iz igre (item level je samo iz igre). */
+const GEAR_WAIT_MS = 10 * 60_000;
 import { detailFields, summaryFields } from './schema.js';
 import type { Id } from './_generated/dataModel.js';
 
@@ -295,6 +298,7 @@ export const apply = internalMutation({
 			.unique();
 		const entries = ps ? [...ps.entries] : [];
 		let newEvents = 0;
+		let awaitingGear = 0;
 		let entriesChanged = false;
 
 		for (const raw of updates) {
@@ -344,20 +348,32 @@ export const apply = internalMutation({
 			// dogodki (za Discord in feed) – samo, če imamo prejšnje stanje
 			if (prev && prev.lastLogin !== s.lastLogin) {
 				const prevIds = new Set(((prevDetails?.equipment ?? []) as Item[]).map((i) => i.itemId));
+				// item level na Discordu je samo iz igre (addon + Companion), nikoli od Blizzarda
 				const newItems = (u.details.equipment as Item[])
 					.filter((i) => !prevIds.has(i.itemId))
-					.map((i) => ({ name: i.name, quality: i.quality, slot: i.slot, ilvl: i.ilvl, icon: i.icon }));
-				newEvents++;
+					.map((i) => ({
+						itemId: i.itemId,
+						name: i.name,
+						quality: i.quality,
+						slot: i.slot,
+						ilvl: gear ? i.ilvl : 0,
+						icon: i.icon
+					}));
+				// novi predmeti, ki jih Companion še ni poslal: objava počaka na opremo iz igre
+				const wait = !!gear && newItems.length > 0 && !gearKnows(gear, newItems.map((i) => i.itemId));
+				if (wait) awaitingGear++;
+				else newEvents++;
 				await ctx.db.insert('events', {
 					playerId: u.playerId,
 					at: now,
 					type: 'session',
+					...(wait ? { awaitGearUntil: now + GEAR_WAIT_MS } : {}),
 					payload: {
 						name: `${s.name} ${s.surname}`.trim(),
 						classId: s.classId,
 						avatar: s.avatar ?? null,
 						level: { from: prev.level, to: s.level },
-						ilvl: { from: prev.ilvlEquipped, to: s.ilvlEquipped },
+						ilvl: gear ? { from: prev.ilvlEquipped, to: s.ilvlEquipped } : null,
 						kills: s.kills - prev.kills,
 						deaths: s.deaths - prev.deaths,
 						quests: s.quests - prev.quests,
@@ -367,7 +383,7 @@ export const apply = internalMutation({
 						className: s.className,
 						faction: s.faction,
 						guild: s.guild ?? null,
-						ilvlAverage: { from: prev.ilvlAverage, to: s.ilvlAverage },
+						ilvlAverage: gear ? { from: prev.ilvlAverage, to: s.ilvlAverage } : null,
 						achievementPoints: s.achievementPoints - prev.achievementPoints,
 						counters: counterDeltas(prev.counters, s.counters),
 						professions: professionUps(prevDetails?.professions, u.details.professions),
@@ -388,5 +404,7 @@ export const apply = internalMutation({
 		if (ps && entriesChanged) await ctx.db.patch(ps._id, { entries });
 		// novi dogodki -> Discord objava takoj (ločena akcija, ne blokira pollerja)
 		if (newEvents) await ctx.scheduler.runAfter(0, internal.discord.postPending, {});
+		// če Companion opreme ne pošlje (zaprt, star), se objava vseeno pošlje po čakanju
+		if (awaitingGear) await ctx.scheduler.runAfter(GEAR_WAIT_MS + 5_000, internal.discord.postPending, {});
 	}
 });
