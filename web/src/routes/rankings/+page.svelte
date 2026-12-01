@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.js';
 	import Tip from '#lib/components/wow/Tip.svelte';
-	// Company lestvice (docs/STATS.md W5): po dungeonu in bossu najboljši DPS/HPS + najhitrejši cleari.
+	// Company lestvice (docs/STATS.md §5): po dungeonu in bossu najboljši DPS/HPS + najhitrejši cleari.
 	import { useQuery } from 'convex-svelte';
 	import Trophy from '@lucide/svelte/icons/trophy';
 	import { api } from '#convex/_generated/api.js';

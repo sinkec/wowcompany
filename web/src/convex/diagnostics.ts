@@ -3,6 +3,8 @@
 import { ConvexError, v } from 'convex/values';
 import { internalMutation, query } from './_generated/server.js';
 import { requireAdmin } from './lib/access.js';
+import { deviceFail, memberDevice } from './lib/devices.js';
+import { limiter } from './lib/rateLimit.js';
 
 export const MAX_REPORT = 100_000;
 // oblika napake, ki jo companionHttp.errorResponse pretvori v HTTP status
@@ -20,11 +22,9 @@ export const ingest = internalMutation({
 		report: v.string()
 	},
 	handler: async (ctx, a) => {
-		const device = await ctx.db
-			.query('devices')
-			.withIndex('by_token_hash', (q) => q.eq('tokenHash', a.tokenHash))
-			.unique();
-		if (!device || device.revokedAt) return fail('unauthorized', 'Unknown or revoked device.');
+		const device = await memberDevice(ctx, a.tokenHash);
+		const rl = await limiter.limit(ctx, 'companionDiagnostics', { key: device._id });
+		if (!rl.ok) deviceFail('rate_limited', 'Too many reports.', rl.retryAfter);
 		if (a.report.length > MAX_REPORT) fail('bad_request', 'Report too big.');
 		try {
 			JSON.parse(a.report);

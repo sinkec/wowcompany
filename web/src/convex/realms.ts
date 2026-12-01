@@ -1,4 +1,4 @@
-// Realm druščine in arhivi (docs/README.md). Menjava realma: junaki, runi in sezone starega realma
+// Realm druščine in arhivi (docs/PORTAL.md §3). Menjava realma: junaki, runi in sezone starega realma
 // dobijo oznako arhiva (samo branje za člane), začne se nova sezona. Vrnitev v ARCHIVE_DAYS dneh vse
 // obnovi; potem dnevni cron arhiv izbriše v paketih.
 import { ConvexError, v } from 'convex/values';
@@ -26,6 +26,7 @@ import {
 } from './lib/realms.js';
 import { DEFAULT_SETTINGS } from './lib/settings.js';
 import { addCompanyNews } from './news.js';
+import { audit } from './lib/securityLog.js';
 
 const BATCH = 100;
 
@@ -114,7 +115,8 @@ async function startSeason(ctx: MutationCtx, realm: Realm, now: number) {
 export const setRealm = mutation({
 	args: { region: v.string(), ruleset: v.string(), confirm: v.optional(v.string()) },
 	handler: async (ctx, a) => {
-		await requireAdmin(ctx);
+		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'realms.setRealm', JSON.stringify(a));
 		return moveRealm(ctx, a);
 	}
 });

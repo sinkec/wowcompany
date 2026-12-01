@@ -1,4 +1,4 @@
--- Probe: answers the questions about WoW Forever that are still open (ADDON.md §4.1), without
+-- Probe: answers the questions about WoW Forever that are still open (ADDON.md §8), without
 -- touching anything forbidden. It samples quietly while you play and `/wowco probe` writes the
 -- report into WowCompanyDB.probe (saved on /reload or logout; the Companion's author reads it).
 --

@@ -7,6 +7,8 @@ import { getViewer, requireAdmin } from './lib/access.js';
 import { get as bnetGet, profileNs, slugify, useRegion } from './lib/blizzard.js';
 import { realmLabel, rulesetMatches } from './lib/realms.js';
 import { insertPlayer } from './lib/players.js';
+import { limiter } from './lib/rateLimit.js';
+import { audit } from './lib/securityLog.js';
 
 const MAX_PENDING_PER_USER = 3;
 
@@ -64,6 +66,13 @@ export const submit = action({
 	handler: async (ctx, { name }): Promise<SubmitResult> => {
 		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) return { ok: false, error: 'Sign in first. We need to know who to blame.' };
+		// vsaka prošnja vpraša Blizzard: omejeno na uporabnika
+		const rl = await limiter.limit(ctx, 'claimSubmit', { key: user._id });
+		if (!rl.ok)
+			return {
+				ok: false,
+				error: `Too many tries. Breathe, check the spelling, try again in ${Math.ceil((rl.retryAfter ?? 60_000) / 60_000)} min.`
+			};
 		const slug = slugify(name);
 		if (slug.length < 3 || slug.length > 64 || !/^[\p{L}-]+$/u.test(slug))
 			return { ok: false, error: 'That does not look like a name. Try "Firstname Surname".' };
@@ -174,6 +183,7 @@ export const decide = mutation({
 	args: { claimId: v.id('claims'), accept: v.boolean() },
 	handler: async (ctx, { claimId, accept }) => {
 		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'claims.decide', `claim ${claimId}: ${accept ? 'accepted' : 'rejected'}`);
 		const claim = await ctx.db.get(claimId);
 		if (!claim || claim.status !== 'pending') throw new Error('That petition is already handled.');
 		if (accept) {

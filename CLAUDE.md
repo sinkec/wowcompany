@@ -15,4 +15,8 @@ Convex agent skills for common tasks can be installed by running
 ## Repository layout
 
 `web/` portal (SvelteKit + Convex in `web/src/convex`), `desktop/` Tauri Companion, `crates/` Rust parser/analyzer,
-`addon/` in-game addon, `docs/` plans (start with `docs/README.md`). Run portal commands from `web/`.
+`addon/` in-game addon, `docs/` documentation (start with `docs/README.md`). Run portal commands from `web/`.
+
+**Before any change read `docs/RULES.md`** (privacy, data sources, addon/Companion/Convex invariants, secrets,
+checks, releases). Security rules: `docs/SECURITY.md`. Docs describe the current state – update the relevant
+section instead of appending dated notes.

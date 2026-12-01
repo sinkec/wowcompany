@@ -4,6 +4,7 @@ import { ConvexError, v } from 'convex/values';
 import { mutation, query } from './_generated/server.js';
 import { requireAdmin } from './lib/access.js';
 import { visibility } from './runs.js';
+import { audit } from './lib/securityLog.js';
 
 const align = v.object({ x: v.number(), y: v.number(), width: v.number(), rotate: v.number() });
 
@@ -76,7 +77,8 @@ export const setAlign = mutation({
 export const remove = mutation({
 	args: { instanceId: v.number() },
 	handler: async (ctx, { instanceId }) => {
-		await requireAdmin(ctx);
+		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'dungeonMaps.remove', `instance ${instanceId}`);
 		const m = await ctx.db
 			.query('dungeonMaps')
 			.withIndex('by_instance', (q) => q.eq('instanceId', instanceId))

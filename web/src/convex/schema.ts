@@ -164,6 +164,18 @@ export default defineSchema({
 		['playerId']
 	),
 
+	// Varnostni dnevnik (lib/securityLog.ts): zavrnjene zahteve + revizija admin dejanj, 30 dni.
+	securityLog: defineTable({
+		at: v.number(),
+		kind: v.string(),
+		where: v.string(),
+		detail: v.string(),
+		userId: v.optional(v.string()),
+		deviceId: v.optional(v.string())
+	})
+		.index('by_at', ['at'])
+		.index('by_kind_and_at', ['kind', 'at']),
+
 	// Oprema iz igre (addon → Companion): Blizzard za Forever ne vrača več item levelov (lib/gameGear.ts).
 	gameGear: defineTable({
 		playerId: v.id('players'),
@@ -296,7 +308,7 @@ export default defineSchema({
 		fetchedAt: v.number()
 	}).index('by_key', ['key']),
 
-	// ---- WowCompany Companion (namizna aplikacija, glej COMPANION.md §7–8) ----
+	// ---- WowCompany Companion (namizna aplikacija, glej docs/COMPANION.md §5) ----
 
 	// Povezane naprave. Žeton naprave hranimo samo kot SHA-256 (hex).
 	devices: defineTable({
@@ -497,7 +509,7 @@ export default defineSchema({
 		.index('by_kind_and_amount', ['kind', 'amount'])
 		.index('by_run', ['runId']),
 
-	// Company Parses (docs/STATS.md §6): en boss kill × spremljan junak. Majhne vrstice (~250 B);
+	// Company Parses (docs/STATS.md §3): en boss kill × spremljan junak. Majhne vrstice (~250 B);
 	// percentil se izračuna ob branju proti drugim iz iste skupine (boss + težavnost + vloga + sezona).
 	parses: defineTable({
 		runId: v.id('runs'),

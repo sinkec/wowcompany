@@ -5,6 +5,8 @@ import { mutation, query } from './_generated/server.js';
 import { getViewer, requireAdmin } from './lib/access.js';
 import { displayNameOf, profileOf } from './lib/profile.js';
 import { removeRun } from './companion.js';
+import { enforce } from './lib/rateLimit.js';
+import { audit } from './lib/securityLog.js';
 
 const MAX_REASON = 200;
 
@@ -15,6 +17,7 @@ export const request = mutation({
 		const viewer = await getViewer(ctx);
 		if (viewer?.role !== 'admin' && viewer?.role !== 'member')
 			throw new ConvexError('Members only. Strangers don’t get to burn the evidence.');
+		await enforce(ctx, 'memberAction', viewer.user._id);
 		const run = await ctx.db.get('runs', runId);
 		if (!run) throw new ConvexError('That run is already gone.');
 		const text = reason.replace(/\s+/g, ' ').trim().slice(0, MAX_REASON);
@@ -51,7 +54,8 @@ export const cancel = mutation({
 export const remove = mutation({
 	args: { runId: v.id('runs') },
 	handler: async (ctx, { runId }) => {
-		await requireAdmin(ctx);
+		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'runDeletion.remove', `run ${runId}`);
 		await removeRun(ctx, runId);
 		return null;
 	}

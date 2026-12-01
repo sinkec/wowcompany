@@ -1,4 +1,4 @@
-//! WowCompany Companion – desktop app (Tauri 2). See COMPANION.md §5 and §8.2a.
+//! WowCompany Companion – desktop app (Tauri 2). See COMPANION.md §3 and §5.
 
 pub mod addon;
 pub mod api;

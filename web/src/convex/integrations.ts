@@ -5,6 +5,7 @@ import { action, internalMutation, internalQuery, mutation, query, type ActionCt
 import { authComponent } from './auth.js';
 import { requireAdmin } from './lib/access.js';
 import { getDiscordConfig, type DiscordConfig } from './lib/discordConfig.js';
+import { audit } from './lib/securityLog.js';
 
 const last4 = (s: string | null) => (s ? `…${s.slice(-4)}` : null);
 
@@ -81,6 +82,12 @@ async function assertAdmin(ctx: ActionCtx) {
 	return !!user && (await ctx.runQuery(internal.discord.isAdminUser, { userId: user._id }));
 }
 
+/** Revizija iz akcije (brez skrivnosti: samo kaj se je zamenjalo). */
+async function auditAction(ctx: ActionCtx, where: string, detail: string) {
+	const user = await authComponent.safeGetAuthUser(ctx);
+	await ctx.runMutation(internal.security.record, { kind: 'admin', where, detail, userId: user?._id });
+}
+
 type Result = { ok: true; message: string } | { ok: false; error: string };
 
 /** Shrani webhook po uspešni preverbi pri Discordu (iz njega prebere kanal in strežnik). */
@@ -104,6 +111,7 @@ export const saveWebhook = action({
 				...(current.guildId ? {} : { guildId: d.guild_id ?? null })
 			}
 		});
+		await auditAction(ctx, 'integrations.saveWebhook', `webhook "${d.name ?? '?'}" in channel ${d.channel_id}`);
 		return { ok: true, message: `Raven nested: "${d.name ?? 'webhook'}" in channel ${d.channel_id}.` };
 	}
 });
@@ -121,6 +129,7 @@ export const saveBot = action({
 		await ctx.runMutation(internal.integrations.patchDiscord, {
 			patch: { botToken: clean, applicationId: app.id, applicationName: app.name, publicKey: app.verify_key }
 		});
+		await auditAction(ctx, 'integrations.saveBot', `bot "${app.name}" (${app.id})`);
 		return { ok: true, message: `Bot "${app.name}" bound. Application ID and public key picked up automatically.` };
 	}
 });
@@ -129,7 +138,8 @@ export const saveBot = action({
 export const setGuild = mutation({
 	args: { guildId: v.string() },
 	handler: async (ctx, { guildId }) => {
-		await requireAdmin(ctx);
+		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'integrations.setGuild', `guild ${guildId}`);
 		const id = guildId.trim();
 		if (!/^\d{17,20}$/.test(id)) throw new Error('Server ID is a 17–20 digit number (right-click server → Copy Server ID).');
 		const doc = await ctx.db
@@ -145,7 +155,8 @@ export const setGuild = mutation({
 export const clear = mutation({
 	args: { what: v.union(v.literal('webhook'), v.literal('bot')) },
 	handler: async (ctx, { what }) => {
-		await requireAdmin(ctx);
+		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'integrations.clear', `cleared ${what}`);
 		const doc = await ctx.db
 			.query('secrets')
 			.withIndex('by_key', (q) => q.eq('key', 'discord'))

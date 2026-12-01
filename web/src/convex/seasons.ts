@@ -1,4 +1,4 @@
-// Sezone (particije lestvic, docs/STATS.md §6). Brez vrstic v tabeli = Season 1 od začetka časa.
+// Sezone (particije lestvic, docs/STATS.md §4). Brez vrstic v tabeli = Season 1 od začetka časa.
 // Dnevni cron prebere verzijo igre iz Blizzardovega static namespacea; ko se spremenita prvi dve
 // številki (1.60 → 1.61), admin v Officeu dobi predlog za novo sezono in jo začne z enim klikom.
 import { v } from 'convex/values';
@@ -16,6 +16,7 @@ import { addCompanyNews } from './news.js';
 import { get as bnetGet, staticNs } from './lib/blizzard.js';
 import { patchFromNamespace, patchLine } from './lib/parses.js';
 import { DEFAULT_SETTINGS, getSettings } from './lib/settings.js';
+import { audit } from './lib/securityLog.js';
 
 /** Številka sezone, v katero spada trenutek `at` (UTC ms). */
 export async function seasonAt(ctx: QueryCtx | MutationCtx, at: number): Promise<number> {
@@ -64,7 +65,8 @@ export const state = query({
 export const start = mutation({
 	args: { name: v.optional(v.string()) },
 	handler: async (ctx, { name }) => {
-		await requireAdmin(ctx);
+		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'seasons.start', `season ${name}`);
 		const last = await ctx.db.query('seasons').withIndex('by_number').order('desc').first();
 		const number = (last?.number ?? 1) + 1;
 		const patch = (await getSettings(ctx)).gamePatch ?? null;

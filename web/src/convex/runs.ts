@@ -178,7 +178,7 @@ export const forHero = query({
 });
 
 /**
- * Zavihek Logs na strani junaka (Company Parses, docs/STATS.md §6): po bossu najboljši/median
+ * Zavihek Logs na strani junaka (Company Parses, docs/STATS.md §3): po bossu najboljši/median
  * percentil, najhitrejši uboj in vsi uboji v izbrani sezoni. Številke -> polje runDetails.
  * Bere parse junaka (≤ 500) in za vsako skupino (boss + težavnost + vloga) ≤ 1000 vrstic po ~250 B.
  */

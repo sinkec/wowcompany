@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as Card from '#lib/components/ui/card/index.js';
-	// Zavihek Logs na strani junaka: Company Parses po bossih (docs/STATS.md §6).
+	// Zavihek Logs na strani junaka: Company Parses po bossih (docs/STATS.md §3).
 	import { useQuery } from 'convex-svelte';
 	import { api } from '#convex/_generated/api.js';
 	import Locked from '#lib/components/wow/Locked.svelte';

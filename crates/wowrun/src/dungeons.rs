@@ -2,7 +2,7 @@
 //!
 //! Source: addon `postblink/KwikTip` (`Forever/DungeonData.lua`), marked by its author as
 //! partly "pending validation" → **UNVERIFIED** until we have a real dungeon log
-//! (see COMPANION.md §3.1). `boss_count` is `None` where the source only gave ID ranges
+//! (see COMPANION.md §2). `boss_count` is `None` where the source only gave ID ranges
 //! spanning several wings.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -137,8 +137,9 @@ pub fn end_run(core: Core_<'_>) {
 
 #[tauri::command]
 pub fn open_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
-    if !(url.starts_with("https://") || url.starts_with("http://")) {
-        return Err("only web links".into());
+    // only web pages (never file:, javascript: or custom schemes); plain http only to this computer
+    if !crate::settings::is_safe_base(&url) {
+        return Err("only https links".into());
     }
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }

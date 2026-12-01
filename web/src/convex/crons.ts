@@ -22,4 +22,7 @@ crons.cron('wow news', '45 5 * * *', internal.news.refreshBlizzard, {});
 // Arhivi starega realma: po 30 dneh izbris (v paketih).
 crons.cron('realm archive purge', '0 4 * * *', internal.realms.purgeExpired, {});
 
+// Varnostni dnevnik: vpisi starejši od 30 dni.
+crons.cron('security log purge', '20 4 * * *', internal.security.purge, {});
+
 export default crons;

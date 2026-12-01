@@ -1,4 +1,4 @@
-// Company Parses (docs/STATS.md §6): percentil boss killa med spremljanimi junaki druščine.
+// Company Parses (docs/STATS.md §3): percentil boss killa med spremljanimi junaki druščine.
 // Čista logika brez baze – testi v tests/parses.test.ts.
 import type { RunSummary } from './companionSchema.js';
 

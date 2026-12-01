@@ -35,6 +35,7 @@
 	import HeroesAdmin from '#lib/components/admin/HeroesAdmin.svelte';
 	import HomeEventKinds from '#lib/components/admin/HomeEventKinds.svelte';
 	import RunDeletionRequests from '#lib/components/admin/RunDeletionRequests.svelte';
+	import SecurityLog from '#lib/components/admin/SecurityLog.svelte';
 	import SimpleSelect from '#lib/components/form/SimpleSelect.svelte';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as ToggleGroup from '#lib/components/ui/toggle-group/index.js';
@@ -222,6 +223,7 @@
 		| 'discord-bot'
 		| 'realm'
 		| 'diagnostics'
+		| 'security'
 		| 'system';
 	const GROUPS: { title: string; items: { key: View; label: string; icon: typeof Users }[] }[] = [
 		{
@@ -255,7 +257,8 @@
 			items: [
 				{ key: 'realm', label: 'Realm', icon: Globe },
 				{ key: 'system', label: 'Polling & budget', icon: Gauge },
-				{ key: 'diagnostics', label: 'Diagnostics', icon: Stethoscope }
+				{ key: 'diagnostics', label: 'Diagnostics', icon: Stethoscope },
+				{ key: 'security', label: 'Security', icon: ShieldAlert }
 			]
 		}
 	];
@@ -1297,6 +1300,8 @@
 						</Card.Root>
 					</div>
 				{/if}
+
+				{#if view === 'security'}<div class="max-w-5xl"><SecurityLog /></div>{/if}
 
 				{#if view === 'diagnostics'}
 					<div class="max-w-4xl space-y-4">

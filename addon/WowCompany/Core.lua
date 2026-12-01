@@ -1,6 +1,6 @@
 -- WowCompany addon core: saved settings, events, helpers, slash commands.
 --
--- Facts about WoW Forever this addon is built on (verified in game, ADDON.md §4.1):
+-- Facts about WoW Forever this addon is built on (verified in game, ADDON.md §1):
 --   * COMBAT_LOG_EVENT* is forbidden for addons -> NEVER register it (the game shows a "blocked" popup).
 --   * Numbers come from Blizzard's own meter, C_DamageMeter (see Meter.lua).
 --   * Values can be "secret": never compare or calculate with them, only pass them on to the UI.

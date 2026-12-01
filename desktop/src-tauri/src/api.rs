@@ -1,4 +1,4 @@
-//! HTTP client for the Convex Companion API (COMPANION.md §8.2a). Blocking (ureq),
+//! HTTP client for the Convex Companion API (COMPANION.md §5). Blocking (ureq),
 //! called from background threads only.
 
 use serde::Deserialize;

@@ -13,6 +13,7 @@ import { internal } from './_generated/api.js';
 import { requireAdmin } from './lib/access.js';
 import { authComponent } from './auth.js';
 import { NEWS_PAGE, parseBlizzardNews } from './lib/news.js';
+import { audit } from './lib/securityLog.js';
 
 /** Kaj velja za novico iz WoW Forever (ostale se shranijo skrite, Guild Master jih lahko pokaže). */
 const FOREVER = /forever|hotfix/i;
@@ -93,8 +94,10 @@ export const post = mutation({
 	args: { title: v.string(), summary: v.string(), url: v.optional(v.string()) },
 	handler: async (ctx, { title, summary, url }) => {
 		await requireAdmin(ctx);
-		const t = title.trim();
+		const t = title.replace(/\s+/g, ' ').trim();
 		if (t.length < 3) throw new ConvexError('A headline, please. Three letters at least.');
+		if (t.length > 140 || summary.length > 2000)
+			throw new ConvexError('Shorter. This is a tavern notice board, not a novel.');
 		const u = url?.trim();
 		if (u && !/^https:\/\//.test(u)) throw new ConvexError('Links must start with https://');
 		return addCompanyNews(ctx, `post-${Date.now()}`, t, summary.trim(), u || undefined);
@@ -113,7 +116,8 @@ export const setHidden = mutation({
 export const remove = mutation({
 	args: { id: v.id('news') },
 	handler: async (ctx, { id }) => {
-		await requireAdmin(ctx);
+		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'news.remove', `news ${id}`);
 		await ctx.db.delete('news', id);
 		return null;
 	}

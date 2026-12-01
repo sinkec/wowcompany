@@ -14,6 +14,8 @@ import {
 	type QueryCtx
 } from './_generated/server.js';
 import { canSeePrivate, getViewer, requireAdmin } from './lib/access.js';
+import { deviceFail, memberDevice } from './lib/devices.js';
+import { enforce, limiter } from './lib/rateLimit.js';
 import {
 	REMIND_BEFORE_MS,
 	cleanCompanyEvent,
@@ -25,6 +27,7 @@ import type { DiscordConfig } from './lib/discordConfig.js';
 import { sendWebhook } from './lib/discordWebhook.js';
 import { getSettings } from './lib/settings.js';
 import { siteBrand } from './site.js';
+import { audit } from './lib/securityLog.js';
 
 const DAY = 24 * 3600 * 1000;
 /** Najdaljši dogodek (praznik) – za iskanje tistih, ki so se začeli pred oknom. */
@@ -195,7 +198,8 @@ export const save = mutation({
 export const remove = mutation({
 	args: { id: v.id('calendarEvents') },
 	handler: async (ctx, { id }) => {
-		await requireAdmin(ctx);
+		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'calendar.remove', `event ${id}`);
 		const e = await ctx.db.get('calendarEvents', id);
 		if (!e) return null;
 		if (e.reminderJob) {
@@ -214,6 +218,7 @@ export const rsvp = mutation({
 		const viewer = await getViewer(ctx);
 		if (viewer?.role !== 'admin' && viewer?.role !== 'member')
 			throw new ConvexError('Members only. Join the company first.');
+		await enforce(ctx, 'memberAction', viewer.user._id);
 		const e = await ctx.db.get('calendarEvents', id);
 		if (!e || e.source !== 'company') throw new ConvexError('That event is gone.');
 		if (e.endAt < Date.now()) throw new ConvexError('That ship has sailed.');
@@ -268,11 +273,9 @@ export const ingestGame = internalMutation({
 		)
 	},
 	handler: async (ctx, a) => {
-		const device = await ctx.db
-			.query('devices')
-			.withIndex('by_token_hash', (q) => q.eq('tokenHash', a.tokenHash))
-			.unique();
-		if (!device || device.revokedAt) return fail('unauthorized', 'Unknown or revoked device.');
+		const device = await memberDevice(ctx, a.tokenHash);
+		const rl = await limiter.limit(ctx, 'companionCalendar', { key: device._id });
+		if (!rl.ok) deviceFail('rate_limited', 'Too many calendar uploads.', rl.retryAfter);
 		if (a.to <= a.from || a.to - a.from > 100 * DAY) fail('bad_request', 'Bad window.');
 		const clean = cleanGameEvents(a.events);
 		const now = Date.now();

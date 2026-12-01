@@ -6,6 +6,7 @@ import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/s
 import { getViewer } from './lib/access.js';
 import { deletePlayer } from './lib/players.js';
 import { profileOf } from './lib/profile.js';
+import { enforce } from './lib/rateLimit.js';
 
 async function requireViewer(ctx: QueryCtx) {
 	const viewer = await getViewer(ctx);
@@ -114,6 +115,7 @@ export const updateName = mutation({
 	args: { firstName: v.string(), lastName: v.string() },
 	handler: async (ctx, args) => {
 		const viewer = await requireViewer(ctx);
+		await enforce(ctx, 'memberAction', viewer.user._id);
 		const firstName = clean(args.firstName);
 		const lastName = clean(args.lastName);
 		if (!firstName) throw new ConvexError('Even orcs have a first name.');
@@ -134,6 +136,7 @@ export const setTimePrefs = mutation({
 	args: { timeZone: v.union(v.string(), v.null()), hour12: v.boolean(), dateFormat: v.string() },
 	handler: async (ctx, a) => {
 		const viewer = await requireViewer(ctx);
+		await enforce(ctx, 'memberAction', viewer.user._id);
 		if (a.timeZone !== null && !validTimeZone(a.timeZone))
 			throw new ConvexError('Unknown time zone. Even Azeroth has fewer.');
 		if (!(DATE_FORMATS as readonly string[]).includes(a.dateFormat))
@@ -151,6 +154,7 @@ export const setMain = mutation({
 	args: { playerId: v.id('players') },
 	handler: async (ctx, { playerId }) => {
 		const viewer = await requireViewer(ctx);
+		await enforce(ctx, 'memberAction', viewer.user._id);
 		const p = await ownedPlayer(ctx, viewer.user._id, playerId);
 		const profile = await profileOf(ctx, viewer.user._id);
 		const [gFirst = '', ...gRest] = (viewer.user.name ?? '').split(' ');
@@ -167,6 +171,7 @@ export const disown = mutation({
 	args: { playerId: v.id('players') },
 	handler: async (ctx, { playerId }) => {
 		const viewer = await requireViewer(ctx);
+		await enforce(ctx, 'memberAction', viewer.user._id);
 		const p = await ownedPlayer(ctx, viewer.user._id, playerId);
 		await ctx.db.patch('players', playerId, { ownerUserId: undefined });
 		const profile = await profileOf(ctx, viewer.user._id);
@@ -181,6 +186,7 @@ export const removeCharacter = mutation({
 	args: { playerId: v.id('players'), confirmName: v.string() },
 	handler: async (ctx, { playerId, confirmName }) => {
 		const viewer = await requireViewer(ctx);
+		await enforce(ctx, 'memberAction', viewer.user._id);
 		const p = await ownedPlayer(ctx, viewer.user._id, playerId);
 		if (clean(confirmName).toLowerCase() !== p.displayName.toLowerCase())
 			throw new ConvexError(
@@ -199,6 +205,7 @@ export const cancelPetition = mutation({
 	args: { claimId: v.id('claims') },
 	handler: async (ctx, { claimId }) => {
 		const viewer = await requireViewer(ctx);
+		await enforce(ctx, 'memberAction', viewer.user._id);
 		const c = await ctx.db.get('claims', claimId);
 		if (!c || c.userId !== viewer.user._id) throw new ConvexError('Not your petition.');
 		if (c.status !== 'pending') throw new ConvexError('Already judged. Too late to chicken out.');

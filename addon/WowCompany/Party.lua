@@ -152,8 +152,11 @@ function Party.OnMessage(prefix, text, ch, sender)
     local name = type(Ambiguate) == "function" and Ambiguate(sender, "none") or sender
     local me = type(UnitName) == "function" and ns.plain(UnitName("player"))
     if name == me then return end
+    if #text > 64 then return end -- ours is ~20 characters; anything longer is not ours
     local kind, version, combat, chat, advanced, ask = strsplit("\t", text)
     if kind ~= "S" then return end
+    -- someone else's text: only "1.2.3" is a version (no colour, texture or link codes in our tooltip)
+    if type(version) ~= "string" or not string.match(version, "^%d+%.%d+%.?%d*$") then return end
     peers[name] = { version = version, combat = combat == "1", chat = chat == "1", advanced = advanced == "1",
         at = now() }
     changed()

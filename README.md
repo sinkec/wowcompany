@@ -8,7 +8,7 @@ Tracks a group of friends' **WoW Forever** heroes (EU): levels, gear, stats, dun
 | [`desktop/`](desktop) | WowCompany Companion – Tauri 2 desktop app that reads the combat log and uploads dungeon runs |
 | [`crates/`](crates) | Rust libraries: `wowlog` (combat log parser), `wowrun` (run detector + analysis) |
 | [`addon/`](addon) | In-game addon `WowCompany` (meter, records, auto combat log) |
-| [`docs/`](docs) | Plans and verified facts – start with [docs/README.md](docs/README.md) |
+| [`docs/`](docs) | How it works, rules and verified facts – start with [docs/README.md](docs/README.md), rules in [docs/RULES.md](docs/RULES.md) |
 
 ## Local development
 
@@ -32,7 +32,7 @@ bun run check:all          # portal types + unit tests, addon (luac, smoke, luac
 cd web && bun run check:visibility   # public/private filtering against the dev deployment
 ```
 
-Discord commands: `cd web && bun run discord:register` (or **Register commands** in Portal Room).
+Discord commands: `cd web && bun run discord:register` (or **Office → Discord → Slash commands → Register commands**).
 
 ## Deploy
 
@@ -42,9 +42,11 @@ Convex dashboard). The Companion is released by pushing a `companion-vX.Y.Z` tag
 
 The first user to sign in on a fresh deployment becomes the admin ("Guild Master").
 
-Discord (webhook + bot token) is configured in the browser: **Office → Portal Room**. Secrets are stored in a
+Discord (webhook + bot token) is configured in the browser: **Office → Discord → Connection**. Secrets are stored in a
 Convex table read only by internal functions and are never sent back to the browser. `DISCORD_*` env vars are
 only a fallback.
+
+Security (headers, CSP, rate limits, security log, secrets): [docs/SECURITY.md](docs/SECURITY.md).
 
 ---
 

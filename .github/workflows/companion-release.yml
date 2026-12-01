@@ -1,4 +1,4 @@
-# WowCompany Companion: Windows + Linux build → GitHub Release (COMPANION.md §11).
+# WowCompany Companion: Windows + Linux build → GitHub Release (COMPANION.md §8).
 # Sprožilec: oznaka `companion-vX.Y.Z` (verzija mora biti enaka kot v desktop/src-tauri/tauri.conf.json)
 #   git tag companion-v0.1.0 && git push origin companion-v0.1.0
 # Ko sta oba builda uspela, job `cleanup` pobriše starejše izdaje (ostane samo najnovejša).

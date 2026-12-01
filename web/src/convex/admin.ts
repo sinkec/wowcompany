@@ -12,6 +12,7 @@ import { get as bnetGet, profileNs, slugify, useRegion } from './lib/blizzard.js
 import { realmLabel, rulesetMatches } from './lib/realms.js';
 import { deletePlayer, insertPlayer } from './lib/players.js';
 import { ALL_FIELDS, DEFAULT_SETTINGS, getSettings } from './lib/settings.js';
+import { audit } from './lib/securityLog.js';
 
 type SettingsPatch = Partial<typeof DEFAULT_SETTINGS> & { discordFields?: string[] };
 
@@ -61,7 +62,7 @@ export const overview = query({
 			)
 		);
 
-		// groba ocena porabe Convex Free (glej PLAN.md razdelek 8)
+		// groba ocena porabe Convex Free (glej docs/PORTAL.md §8)
 		const active = players.filter((p) => p.active).length;
 		const runsPerMonth = Math.round((30 * 24 * 3600) / Math.max(60, settings.pollIntervalSec));
 		const pollStateBytes = ps ? JSON.stringify(ps.entries).length + 200 : 0;
@@ -113,7 +114,8 @@ export const updateSettings = mutation({
 		paused: v.optional(v.boolean())
 	},
 	handler: async (ctx, args) => {
-		await requireAdmin(ctx);
+		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'admin.updateSettings', JSON.stringify(args));
 		const patch: SettingsPatch = {};
 		if (args.publicFields) patch.publicFields = [...new Set(args.publicFields)];
 		if (args.discordFields) patch.discordFields = [...new Set(args.discordFields)];
@@ -129,7 +131,8 @@ export const updateSettings = mutation({
 export const removePlayer = mutation({
 	args: { playerId: v.id('players') },
 	handler: async (ctx, { playerId }) => {
-		await requireAdmin(ctx);
+		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'admin.removePlayer', `player ${playerId}`);
 		await deletePlayer(ctx, playerId);
 	}
 });
@@ -138,7 +141,8 @@ export const removePlayer = mutation({
 export const revokeMember = mutation({
 	args: { roleId: v.id('roles') },
 	handler: async (ctx, { roleId }) => {
-		await requireAdmin(ctx);
+		const admin = await requireAdmin(ctx);
+		await audit(ctx, admin, 'admin.revokeMember', `role ${roleId}`);
 		const role = await ctx.db.get(roleId);
 		if (!role) return;
 		if (role.role === 'admin') throw new Error('The Guild Master cannot be exiled. Nice try.');
@@ -171,6 +175,8 @@ export const addPlayer = action({
 		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user || !(await ctx.runQuery(internal.admin.isAdmin, { userId: user._id })))
 			return { ok: false, error: 'Guild Master only.' };
+		if (name.trim().length < 3 || name.length > 64)
+			return { ok: false, error: 'That does not look like a hero name.' };
 		const slug = slugify(name);
 		const realm = await ctx.runQuery(internal.realms.current, {});
 		useRegion(realm?.region);

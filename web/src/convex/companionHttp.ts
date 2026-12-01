@@ -82,6 +82,33 @@ function errorResponse(e: unknown): Response {
 	return json({ error: 'server error' }, 500);
 }
 
+type HttpCtx = Parameters<Parameters<typeof httpAction>[0]>[0];
+const LOGGED = new Set(['unauthorized', 'forbidden', 'rate_limited', 'bad_request']);
+
+/** Zavrnjena zahteva -> varnostni dnevnik (Office → Security), nato HTTP odgovor. */
+async function rejected(ctx: HttpCtx, where: string, e: unknown): Promise<Response> {
+	const res = errorResponse(e);
+	const data = e instanceof ConvexError && isObj(e.data) ? (e.data as { code?: string; message?: string }) : null;
+	const code = data?.code ?? (res.status === 400 ? 'bad_request' : null);
+	if (code && LOGGED.has(code))
+		await ctx
+			.runMutation(internal.security.record, {
+				kind: code as 'unauthorized' | 'forbidden' | 'rate_limited' | 'bad_request',
+				where,
+				detail: data?.message ?? `HTTP ${res.status}`
+			})
+			.catch(() => null);
+	return res;
+}
+
+/** Brez žetona ali napačne oblike: zapis + 401. */
+async function noToken(ctx: HttpCtx, where: string): Promise<Response> {
+	await ctx
+		.runMutation(internal.security.record, { kind: 'unauthorized', where, detail: 'missing or malformed device token' })
+		.catch(() => null);
+	return json({ error: 'missing or malformed device token', code: 'unauthorized' }, 401);
+}
+
 export const linkStart = httpAction(async (ctx, req) => {
 	const body = await readJson(req, 4096);
 	if (body instanceof Response) return body;
@@ -109,7 +136,7 @@ export const linkStart = httpAction(async (ctx, req) => {
 			});
 		} catch (e) {
 			if (e instanceof ConvexError && isObj(e.data) && e.data.code === 'retry') continue;
-			return errorResponse(e);
+			return rejected(ctx, 'companion/link/start', e);
 		}
 	}
 	return json({ error: 'could not allocate a code, try again' }, 503);
@@ -131,14 +158,14 @@ export const linkPoll = httpAction(async (ctx, req) => {
 		if (r.status === 'approved') return json({ status: 'approved', token, deviceId: r.deviceId });
 		return json(r);
 	} catch (e) {
-		return errorResponse(e);
+		return rejected(ctx, 'companion/link/poll', e);
 	}
 });
 
 export const uploadRun = httpAction(async (ctx, req) => {
 	const auth = req.headers.get('authorization') ?? '';
 	const m = /^Bearer (wcc_[A-Za-z0-9_-]{20,})$/.exec(auth);
-	if (!m) return json({ error: 'missing or malformed device token', code: 'unauthorized' }, 401);
+	if (!m) return noToken(ctx, 'companion/runs');
 
 	const body = await readJson(req, MAX_BODY_BYTES);
 	if (body instanceof Response) return body;
@@ -161,7 +188,7 @@ export const uploadRun = httpAction(async (ctx, req) => {
 		const site = process.env.SITE_URL ?? '';
 		return json({ ...r, url: `${site}/runs/${r.runId}` }, r.created ? 201 : 200);
 	} catch (e) {
-		return errorResponse(e);
+		return rejected(ctx, 'companion/runs', e);
 	}
 });
 
@@ -169,7 +196,7 @@ export const uploadRun = httpAction(async (ctx, req) => {
 export const uploadRecords = httpAction(async (ctx, req) => {
 	const auth = req.headers.get('authorization') ?? '';
 	const m = /^Bearer (wcc_[A-Za-z0-9_-]{20,})$/.exec(auth);
-	if (!m) return json({ error: 'missing or malformed device token', code: 'unauthorized' }, 401);
+	if (!m) return noToken(ctx, 'companion/records');
 
 	const body = await readJson(req, 64 * 1024);
 	if (body instanceof Response) return body;
@@ -186,7 +213,7 @@ export const uploadRecords = httpAction(async (ctx, req) => {
 		});
 		return json(r, 200);
 	} catch (e) {
-		return errorResponse(e);
+		return rejected(ctx, 'companion/records', e);
 	}
 });
 
@@ -194,7 +221,7 @@ export const uploadRecords = httpAction(async (ctx, req) => {
 export const uploadDiagnostics = httpAction(async (ctx, req) => {
 	const auth = req.headers.get('authorization') ?? '';
 	const m = /^Bearer (wcc_[A-Za-z0-9_-]{20,})$/.exec(auth);
-	if (!m) return json({ error: 'missing or malformed device token', code: 'unauthorized' }, 401);
+	if (!m) return noToken(ctx, 'companion/diagnostics');
 	const body = await readJson(req, 128 * 1024);
 	if (body instanceof Response) return body;
 	if (
@@ -215,7 +242,7 @@ export const uploadDiagnostics = httpAction(async (ctx, req) => {
 		});
 		return json(r, 200);
 	} catch (e) {
-		return errorResponse(e);
+		return rejected(ctx, 'companion/diagnostics', e);
 	}
 });
 
@@ -223,7 +250,7 @@ export const uploadDiagnostics = httpAction(async (ctx, req) => {
 export const uploadCalendar = httpAction(async (ctx, req) => {
 	const auth = req.headers.get('authorization') ?? '';
 	const m = /^Bearer (wcc_[A-Za-z0-9_-]{20,})$/.exec(auth);
-	if (!m) return json({ error: 'missing or malformed device token', code: 'unauthorized' }, 401);
+	if (!m) return noToken(ctx, 'companion/calendar');
 	const body = await readJson(req, 128 * 1024);
 	if (body instanceof Response) return body;
 	if (
@@ -252,7 +279,7 @@ export const uploadCalendar = httpAction(async (ctx, req) => {
 		});
 		return json(r, 200);
 	} catch (e) {
-		return errorResponse(e);
+		return rejected(ctx, 'companion/calendar', e);
 	}
 });
 
@@ -260,7 +287,7 @@ export const uploadCalendar = httpAction(async (ctx, req) => {
 export const uploadGear = httpAction(async (ctx, req) => {
 	const auth = req.headers.get('authorization') ?? '';
 	const m = /^Bearer (wcc_[A-Za-z0-9_-]{20,})$/.exec(auth);
-	if (!m) return json({ error: 'missing or malformed device token', code: 'unauthorized' }, 401);
+	if (!m) return noToken(ctx, 'companion/gear');
 	const body = await readJson(req, 32 * 1024);
 	if (body instanceof Response) return body;
 	if (!isObj(body) || body.schema !== 1 || !Array.isArray(body.characters))
@@ -272,6 +299,6 @@ export const uploadGear = httpAction(async (ctx, req) => {
 		});
 		return json(r, 200);
 	} catch (e) {
-		return errorResponse(e);
+		return rejected(ctx, 'companion/gear', e);
 	}
 });

@@ -50,6 +50,26 @@ impl Default for Settings {
     }
 }
 
+/// `https://…`, or `http://` only to this computer (a local Convex during development).
+pub fn is_safe_base(url: &str) -> bool {
+    let u = url.trim();
+    if let Some(rest) = u.strip_prefix("https://") {
+        return !rest.is_empty();
+    }
+    let Some(rest) = u.strip_prefix("http://") else { return false };
+    let authority = rest.split('/').next().unwrap_or("");
+    // "[::1]:3211" keeps its brackets; "localhost:3211" drops the port
+    let host = if authority.starts_with('[') {
+        match authority.find(']') {
+            Some(i) if authority[i + 1..].is_empty() || authority[i + 1..].starts_with(':') => &authority[..=i],
+            _ => "",
+        }
+    } else {
+        authority.split(':').next().unwrap_or("")
+    };
+    matches!(host, "localhost" | "127.0.0.1" | "[::1]")
+}
+
 impl Settings {
     /// Effective API base: env var at run time > settings > env var at build time > production.
     pub fn api_base(&self) -> String {
@@ -59,7 +79,13 @@ impl Settings {
             .or_else(|| Some(self.api_url.clone()).filter(|s| !s.trim().is_empty()))
             .or_else(|| option_env!("WOWCOMPANY_API").map(str::to_string))
             .unwrap_or_else(|| PROD_API.to_string());
-        pick.trim().trim_end_matches('/').to_string()
+        let base = pick.trim().trim_end_matches('/').to_string();
+        // the device token travels with every request: https only (plain http just for local development)
+        if is_safe_base(&base) {
+            base
+        } else {
+            PROD_API.to_string()
+        }
     }
 
     pub fn load(dir: &Path) -> Settings {
@@ -96,7 +122,7 @@ fn default_device_name() -> String {
 }
 
 /// Device token stored in a user-only file (0600 on Unix). OS keyring is a later
-/// improvement (COMPANION.md §14 C4).
+/// improvement (SECURITY.md §4).
 pub struct TokenStore {
     path: PathBuf,
 }
@@ -141,6 +167,21 @@ impl TokenStore {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn api_base_is_https_or_local() {
+        use super::is_safe_base;
+        assert!(is_safe_base("https://laudable-crane-432.eu-west-1.convex.site"));
+        assert!(is_safe_base("http://127.0.0.1:3211"));
+        assert!(is_safe_base("http://localhost:3211"));
+        assert!(is_safe_base("http://[::1]:3211"));
+        assert!(!is_safe_base("http://localhost@evil.com"));
+        assert!(!is_safe_base("http://[::1].evil.com"));
+        assert!(!is_safe_base("http://evil.example.com"));
+        assert!(!is_safe_base("http://localhost.evil.com"));
+        assert!(!is_safe_base("ftp://x"));
+        assert!(!is_safe_base("https://"));
+    }
+
     use super::*;
     use crate::testutil::TempDir;
 

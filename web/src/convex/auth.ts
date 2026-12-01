@@ -48,6 +48,13 @@ export const createAuth: CreateAuth<DataModel> = (ctx) => {
 				clientSecret: process.env.GOOGLE_CLIENT_SECRET as string
 			}
 		},
+		// Varnost (docs/SECURITY.md §4): samo naš izvor, piškotki httpOnly + SameSite=Lax + Secure
+		// (na https z __Secure- predpono). Lokalni razvoj na http://localhost ostane brez Secure.
+		trustedOrigins: [process.env.SITE_URL!],
+		advanced: {
+			useSecureCookies: process.env.SITE_URL?.startsWith('https://') ?? true,
+			defaultCookieAttributes: { httpOnly: true, sameSite: 'lax' }
+		},
 		plugins: [convex({ authConfig, jwksRotateOnTokenGenerationError: true })]
 	};
 	return betterAuth(options);

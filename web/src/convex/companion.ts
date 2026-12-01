@@ -1,7 +1,6 @@
-// WowCompany Companion: povezava naprave, objava runov (COMPANION.md §7–8).
+// WowCompany Companion: povezava naprave, objava runov (docs/COMPANION.md §5).
 // HTTP vstopne točke so v companionHttp.ts; tu so mutacije/poizvedbe.
 import { mergeReplays } from './lib/replayMerge.js';
-import { HOUR, MINUTE, RateLimiter } from '@convex-dev/rate-limiter';
 import { ConvexError, v } from 'convex/values';
 import { components, internal } from './_generated/api.js';
 import type { Doc, Id } from './_generated/dataModel.js';
@@ -15,6 +14,8 @@ import {
 	type QueryCtx
 } from './_generated/server.js';
 import { getViewer } from './lib/access.js';
+import { memberDevice } from './lib/devices.js';
+import { enforce, limiter } from './lib/rateLimit.js';
 import { itemById, itemByName, itemIcon, mapLimit, slugify } from './lib/blizzard.js';
 import { cleanGear, sessionWithGear, withGameGear } from './lib/gameGear.js';
 import {
@@ -39,18 +40,7 @@ import { parseRows } from './lib/parses.js';
 import { updatePools, writeClear } from './lib/pools.js';
 import { seasonAt } from './seasons.js';
 
-const limiter = new RateLimiter(components.rateLimiter, {
-	// Cela platforma: največ 30 novih povezav na uro (prijateljska skupina).
-	companionLinkStart: { kind: 'fixed window', rate: 30, period: HOUR },
-	// Na povezavo: aplikacija polla vsake ~3 s.
-	companionLinkPoll: { kind: 'token bucket', rate: 40, period: MINUTE, capacity: 10 },
-	// Na napravo: ~1 run na 2 min v povprečju, do 10 naenkrat (čakalna vrsta po izpadu interneta).
-	companionUpload: { kind: 'token bucket', rate: 30, period: HOUR, capacity: 10 },
-	// Na napravo: osebni rekordi (aplikacija jih pošlje največ enkrat na minuto, samo ob novem rekordu).
-	companionRecords: { kind: 'token bucket', rate: 60, period: HOUR, capacity: 10 },
-	// Na napravo: oprema (aplikacija jo pošlje samo ob spremembi).
-	companionGear: { kind: 'token bucket', rate: 60, period: HOUR, capacity: 10 }
-});
+// omejitve hitrosti: lib/rateLimit.ts (vse na enem mestu)
 
 /** Napaka, ki jo HTTP plast pretvori v statusno kodo. */
 function fail(
@@ -191,6 +181,7 @@ export const decideLink = mutation({
 	returns: v.null(),
 	handler: async (ctx, { code, approve }) => {
 		const viewer = await requireMemberViewer(ctx);
+		await enforce(ctx, 'memberAction', viewer.user._id);
 		const link = await ctx.db
 			.query('deviceLinks')
 			.withIndex('by_code', (q) => q.eq('code', normalizeCode(code)))
@@ -517,14 +508,7 @@ export const ingestRun = internalMutation({
 		replaced: v.boolean()
 	}),
 	handler: async (ctx, { tokenHash, summary: s }) => {
-		const device = await ctx.db
-			.query('devices')
-			.withIndex('by_token_hash', (q) => q.eq('tokenHash', tokenHash))
-			.unique();
-		if (!device) fail('unauthorized', 'Unknown device. Link the app again.');
-		if (device.revokedAt) fail('forbidden', 'This device was revoked.');
-		const role = await roleOf(ctx, device.userId);
-		if (role !== 'admin' && role !== 'member') fail('forbidden', 'Members only.');
+		const device = await memberDevice(ctx, tokenHash);
 
 		const now = Date.now();
 		const problem = checkRun(s, now);
@@ -668,14 +652,7 @@ export const ingestPersonal = internalMutation({
 	args: { tokenHash: v.string(), upload: personalUpload },
 	returns: v.object({ updated: v.number(), ignored: v.array(v.string()) }),
 	handler: async (ctx, { tokenHash, upload }) => {
-		const device = await ctx.db
-			.query('devices')
-			.withIndex('by_token_hash', (q) => q.eq('tokenHash', tokenHash))
-			.unique();
-		if (!device) fail('unauthorized', 'Unknown device. Link the app again.');
-		if (device.revokedAt) fail('forbidden', 'This device was revoked.');
-		const role = await roleOf(ctx, device.userId);
-		if (role !== 'admin' && role !== 'member') fail('forbidden', 'Members only.');
+		const device = await memberDevice(ctx, tokenHash);
 
 		const now = Date.now();
 		const problem = checkPersonal(upload, now);
@@ -731,14 +708,7 @@ export const ingestGear = internalMutation({
 	args: { tokenHash: v.string(), characters: v.array(v.any()) },
 	returns: v.object({ updated: v.number(), ignored: v.array(v.string()) }),
 	handler: async (ctx, { tokenHash, characters }) => {
-		const device = await ctx.db
-			.query('devices')
-			.withIndex('by_token_hash', (q) => q.eq('tokenHash', tokenHash))
-			.unique();
-		if (!device) fail('unauthorized', 'Unknown device. Link the app again.');
-		if (device.revokedAt) fail('forbidden', 'This device was revoked.');
-		const role = await roleOf(ctx, device.userId);
-		if (role !== 'admin' && role !== 'member') fail('forbidden', 'Members only.');
+		const device = await memberDevice(ctx, tokenHash);
 
 		const rl = await limiter.limit(ctx, 'companionGear', { key: device._id });
 		if (!rl.ok) fail('rate_limited', 'Too many gear uploads.', rl.retryAfter);
