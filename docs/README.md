@@ -33,8 +33,7 @@ Battle.net API ◄──────────── poller (Convex) ───
 
 ## Stanje (1. 12. 2026)
 
-- Produkcija: https://wowcompany.vercel.app, Companion **0.1.24** z addonom **0.7.3** (GitHub Releases).
-- Necommitano/neizdano: varnostna prenova (SECURITY.md) – po commitu Companion 0.1.25 + addon 0.7.4.
+- Produkcija: https://wowcompany.vercel.app, Companion **0.1.26** (UI po UI-PRAVILNIK.md) z addonom **0.7.4** (GitHub Releases).
 - Item level je samo iz igre (Blizzard ga za Forever ne daje več).
 
 ## Odprto (potrebuje lastnika)
