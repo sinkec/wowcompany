@@ -16,7 +16,9 @@
 	let open = $state<string | null>(null);
 	const q = useQuery(api.runs.heroLogs, () => ({ slug, ...(season ? { season } : {}) }));
 	const d = $derived(q.data);
-	const key = (e: { encounterId: number; role: string }) => `${e.encounterId}:${e.role}`;
+	// isti boss na več težavnostih = več vrstic (kot skupine v convex/lib/parses.ts poolKey)
+	const key = (e: { encounterId: number; difficultyId: number; role: string }) =>
+		`${e.encounterId}:${e.difficultyId}:${e.role}`;
 	const zones = $derived.by(() => {
 		if (!d || d.locked) return [];
 		const m = new Map<string, typeof d.encounters>();
