@@ -110,9 +110,11 @@ export function sessionEmbed(e: { id: string; at: number; slug: string | null; p
 	const site = process.env.SITE_URL;
 	const fields: { name: string; value: string; inline?: boolean }[] = [];
 	if (p.level && p.level.to > p.level.from) fields.push({ name: 'Level', value: `${p.level.from} → **${p.level.to}**`, inline: true });
-	if (p.ilvl && p.ilvl.to !== p.ilvl.from) fields.push({ name: 'ilvl', value: `${p.ilvl.from} → **${p.ilvl.to}**`, inline: true });
-	if (p.ilvlAverage && p.ilvlAverage.to !== p.ilvlAverage.from)
-		fields.push({ name: 'Best ilvl', value: `${p.ilvlAverage.from} → **${p.ilvlAverage.to}**`, inline: true });
+	// 0 = neznano (Blizzard za Forever ne vrača več item levelov, lib/gameGear.ts): brez »13 → 0«
+	const known = (r: Range | null) => !!r && r.from > 0 && r.to > 0 && r.to !== r.from;
+	if (known(p.ilvl)) fields.push({ name: 'ilvl', value: `${p.ilvl!.from} → **${p.ilvl!.to}**`, inline: true });
+	if (known(p.ilvlAverage))
+		fields.push({ name: 'Best ilvl', value: `${p.ilvlAverage!.from} → **${p.ilvlAverage!.to}**`, inline: true });
 	if (p.kills) fields.push({ name: 'Kills', value: signed(p.kills), inline: true });
 	if (p.deaths) fields.push({ name: 'Died', value: `${signed(p.deaths)} 💀`, inline: true });
 	if (p.quests) fields.push({ name: 'Errands', value: signed(p.quests), inline: true });
@@ -135,7 +137,7 @@ export function sessionEmbed(e: { id: string; at: number; slug: string | null; p
 	if (p.newItems.length) {
 		const lines = p.newItems
 			.slice(0, 8)
-			.map((i) => `${QUALITY_EMOJI[i.quality] ?? '▫️'} ${i.name} *(${i.slot}, ilvl ${i.ilvl})*`);
+			.map((i) => `${QUALITY_EMOJI[i.quality] ?? '▫️'} ${i.name} *(${i.slot}${i.ilvl > 0 ? `, ilvl ${i.ilvl}` : ''})*`);
 		if (p.newItems.length > 8) lines.push(`…and ${p.newItems.length - 8} more pieces of junk`);
 		fields.push({ name: 'New loot', value: lines.join('\n') });
 	}

@@ -71,4 +71,17 @@ describe('Discord objava sledi stikalom', () => {
 		const old = { ...P, race: undefined, counters: undefined, professions: undefined, ilvlAverage: undefined };
 		expect(() => sessionEmbed({ id: 'o', at: 0, slug: null, payload: filterPayload(old, POST_FIELDS) })).not.toThrow();
 	});
+	test('neznan item level (0, Blizzard ga ne vrača več) se ne izpiše', () => {
+		const p = {
+			...P,
+			ilvl: { from: 13, to: 0 },
+			ilvlAverage: { from: 0, to: 0 },
+			newItems: [{ name: 'Robe of Everlasting Night', quality: 'RARE', slot: 'Chest', ilvl: 0 }]
+		};
+		const e = sessionEmbed({ id: 'abc', at: 0, slug: 'testy', payload: filterPayload(p, [...POST_FIELDS]) });
+		const text = JSON.stringify(e);
+		expect(text).not.toContain('ilvl 0');
+		expect(text).not.toContain('→ **0**');
+		expect(text).toContain('Robe of Everlasting Night *(Chest)*');
+	});
 });
